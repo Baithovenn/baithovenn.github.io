@@ -217,7 +217,7 @@ input[type=range]::-moz-range-thumb { width: 1.3rem; height: 1.3rem; border-radi
         <button id="senkrecht">Senkrecht stellen</button>
         <button id="wenden">Wenden</button>
         <button id="neu">Neu</button>
-        <button id="hahnTaste" aria-pressed="false" hidden>Hahn schließen</button>
+        <button id="hahnTaste" hidden>Hahn schließen</button>
       </div>
     </div>
 
@@ -988,10 +988,11 @@ if (typeof module !== 'undefined') module.exports = MODELL;
   // Feder-Einsatz (Masse in R0, Glas-System, s von der Mitte Richtung B positiv):
   // Zylinder bis ZE, halbe Breite ZW; Engstelle von ZE bis SE, halbe Breite EW je Hals (eng, mittel, weit);
   // Bauch ab SE (Anfang halbe Breite WB0). HUB: Federweg bei voller Ladung der weichen Feder, DD: halbe Scheibendicke.
-  // Der Zylinder ist so lang wie moeglich (Kappen fest, Baeuche kurz): bei vollem Hub bleiben der gedrueckten
-  // Feder noch 0,06 R0. XS: Skala aussen am Zylinder (Seite x > 0), XP/PFEIL_S: roter Strompfeil (Seite x < 0,
-  // Fuss an der Engstelle A), HAHN: Hahn in der Engstelle A.
-  const GF = { ZE: 0.53, ZW: 0.165, SE: 0.67, WB0: 0.085, EW: [0.028, 0.05, 0.084], HUB: 0.43, DD: 0.03,
+  // Der Zylinder ist so lang wie moeglich (Kappen fest, Baeuche kurz). Bei vollem Hub bleiben der gedrueckten
+  // Feder noch 0,11 R0: genug, dass zwischen ihren Windungen Luecken bleiben (sonst saehe sie aus wie die Scheibe).
+  // XS: Skala aussen am Zylinder (Seite x > 0), XP/PFEIL_S: roter Strompfeil (Seite x < 0, Fuss an der Engstelle A),
+  // HAHN: Hahn in der Engstelle A.
+  const GF = { ZE: 0.53, ZW: 0.165, SE: 0.67, WB0: 0.085, EW: [0.028, 0.05, 0.084], HUB: 0.38, DD: 0.03,
     XS: 0.27, XP: 0.30, PFEIL_S: -0.585, HAHN_S: -0.625, HAHN_R: 0.09 };
   const F_BAND = 0.05;         // Strahl: halbe Bandbreite je U/R (in R0), erst bei 2 U/R gekappt; in der Engstelle hoechstens der Hals
   const HEBEL_X = 0.16;        // Hahngriff: Drehpunkt neben dem Hals (in R0, Seite x < 0), damit er den Strahl nicht verdeckt
@@ -1604,23 +1605,29 @@ if (typeof module !== 'undefined') module.exports = MODELL;
     federInfo.strahl = { richtung: d, staerke: a, breiteEng: 2 * wN / R0, breite: 2 * wD / R0, laengeKammer: LK / R0, laengeBauch: LB / R0 };
   }
   // Schraubenfeder von y0 (Zylinderende) bis y1 (Scheibe); k > 0 gedrueckt, k < 0 gedehnt (Kraft wie uC/U).
-  // Stauchung zeigen Farbe und Windungsabstand: gedrueckt fast schwarz und eng, gedehnt fast weiss (hebt sich vom
-  // Wasser ab) und weit. Der Kontrast waechst mit der Wurzel von |k|, so ist schon ein halber Ausschlag deutlich.
-  // Die Drahtdicke zeigt nur die Haerte: weich duenner Draht und weite Wendel, hart dicker Draht und enge Wendel.
-  const FEDER_DRAHT = [0.7, 1, 1.45], FEDER_WENDEL = [0.13, 0.118, 0.104];
+  // Stauchung zeigen Farbe und Windungsabstand: gedrueckt dunkles Blaugrau (nie so schwarz wie die Scheibe) und eng,
+  // gedehnt hell mit dunkler Kontur (sichtbar auf Wasser wie auf Luft), etwas duenner und weit. Der Kontrast waechst
+  // mit der Wurzel von |k|, so ist schon ein halber Ausschlag deutlich. Die Drahtdicke zeigt sonst die Haerte: weich
+  // duenner Draht und weite Wendel, hart dicker Draht und enge Wendel. Gedrueckt bleibt zwischen den Windungen immer
+  // eine Luecke (Draht hoechstens 60 % des Windungsabstands), damit die Feder nie zum Block wird wie die Scheibe.
+  const FEDER_DRAHT = [0.7, 1, 1.45], FEDER_WENDEL = [0.13, 0.118, 0.104], FEDER_N = 4, FEDER_BREIT = 0.034;
+  const FEDER_MITTE = [79, 99, 119], FEDER_DRUCK = [42, 62, 86], FEDER_ZUG = [236, 242, 248], FEDER_KONTUR = [40, 58, 80];
+  const mischRGB = (a, b, u) => 'rgb(' + a.map((v, j) => Math.round(v + (b[j] - v) * u)).join(',') + ')';
   function federZeichnen(y0, y1, k, feder) {
-    const R0 = LY.R0, n = 6, amp = FEDER_WENDEL[feder] * R0, L = y1 - y0, t = Math.min(1, Math.sqrt(Math.abs(k)));
-    const c0 = [79, 99, 119], c1 = k >= 0 ? [14, 21, 30] : [240, 246, 252];
-    const farbe = 'rgb(' + c0.map((v, j) => Math.round(v + (c1[j] - v) * t)).join(',') + ')';
-    const breit = 0.024 * FEDER_DRAHT[feder] * R0;
+    const R0 = LY.R0, n = FEDER_N, amp = FEDER_WENDEL[feder] * R0, L = y1 - y0, t = Math.min(1, Math.sqrt(Math.abs(k)));
+    const druck = k >= 0, voll = FEDER_BREIT * FEDER_DRAHT[feder] * R0;
+    const breit = druck ? Math.min(voll, 0.6 * Math.abs(L) / n) : voll * (1 - 0.15 * t);
+    const kern = mischRGB(FEDER_MITTE, druck ? FEDER_DRUCK : FEDER_ZUG, t);
+    const kontur = mischRGB(FEDER_MITTE, FEDER_KONTUR, druck ? 0 : t), kw = druck ? 0 : Math.min(0.3 * breit, 0.008 * R0);
     const P = j => [(j % 2 ? 1 : -1) * amp, y0 + L * j / (2 * n)];
+    const straenge = j0 => { ctx.beginPath(); for (let j = j0; j < 2 * n; j += 2) { const p = P(j), q = P(j + 1); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); } };
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.beginPath();                   // hintere Straenge: duenn und blass
-    for (let j = 1; j < 2 * n; j += 2) { const p = P(j), q = P(j + 1); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); }
-    ctx.globalAlpha = 0.5; ctx.strokeStyle = farbe; ctx.lineWidth = 0.55 * breit; ctx.stroke(); ctx.globalAlpha = 1;
-    ctx.beginPath();                   // vordere Straenge: kraeftig
-    for (let j = 0; j < 2 * n; j += 2) { const p = P(j), q = P(j + 1); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); }
-    ctx.strokeStyle = farbe; ctx.lineWidth = breit; ctx.stroke();
+    straenge(1);                       // hintere Straenge: duenn und blass (gedehnt in der Konturfarbe)
+    ctx.globalAlpha = 0.5; ctx.strokeStyle = druck ? kern : kontur; ctx.lineWidth = 0.55 * breit; ctx.stroke(); ctx.globalAlpha = 1;
+    straenge(0);                       // vordere Straenge: kraeftig, gedehnt mit dunkler Kontur
+    if (kw > 0) { ctx.strokeStyle = kontur; ctx.lineWidth = breit; ctx.stroke(); }
+    ctx.strokeStyle = kern; ctx.lineWidth = breit - 2 * kw; ctx.stroke();
+    if (federInfo) federInfo.federn.push({ k: k, druck: druck, voll: voll / R0, breit: breit / R0, abstand: Math.abs(L) / n / R0, kontur: kw / R0, kern: kern });
   }
   // Wasser (bzw. Luft) im Einsatz, Federn und Scheibe (im Glas-System, auf das Glas beschnitten)
   function einsatzZeichnen(z, sd, iRel) {
@@ -1744,7 +1751,7 @@ if (typeof module !== 'undefined') module.exports = MODELL;
       ctx.strokeStyle = 'rgba(74,90,106,0.55)'; ctx.lineWidth = Math.max(1.5, 0.01 * R0); ctx.stroke();
       ctx.setLineDash([]);
     }
-    federInfo = { strahl: null, pfeil: null, lineal: yQ, linieZuA: z.fuellung === 'beidseitig' || z.u !== 0 };
+    federInfo = { strahl: null, pfeil: null, lineal: yQ, linieZuA: z.fuellung === 'beidseitig' || z.u !== 0, federn: [] };
     ctx.fillStyle = QUELLE_GRAU;
     ctx.fillRect(xr, Math.min(cy, yQ), wr, Math.abs(yQ - cy));
     ctx.fillRect(xr - 0.04 * R0, yQ - 0.013 * R0, wr + 0.08 * R0, 0.026 * R0);
@@ -1764,27 +1771,55 @@ if (typeof module !== 'undefined') module.exports = MODELL;
       const m = ctx.getTransform();
       federInfo.scheibe = [(m.c * sd + m.e) / dpr, (m.d * sd + m.f) / dpr];
     });
-    // A und B aufrecht auf den Kappen; bei geschlossenem Hahn gross "zu" daneben
+    // Beschriftung aufrecht (dreht nicht mit). Jedes Wort sitzt mit seinem Schriftkasten mittig auf dem Ankerpunkt;
+    // wo es eng ist, rueckt der Anker je nach Drehlage so, dass der Kasten (samt weissem Saum) nichts beruehrt.
+    // Projektion des Kastens auf die Glas-Achsen: halbe Ausdehnung laengs s bzw. quer x.
+    const extS = m => m.hw * Math.abs(sa) + m.hh * Math.abs(ca), extX = m => m.hw * Math.abs(ca) + m.hh * Math.abs(sa);
+    const bei = (x, y) => [cx + x * ca - y * sa, cy + x * sa + y * ca];
+    federInfo.kasten = {};
+    const setze = (name, text, m, P, farbe) => {
+      wortZeichnen(text, m, P[0], P[1], farbe);
+      federInfo.kasten[name] = [P[0] - m.hw, P[1] - m.hh, P[0] + m.hw, P[1] + m.hh];
+    };
+    // A und B auf den Kappen, im Feder-Bild etwas groesser als beim Rad
     const sk = (1 + GEO.KAPPE0) / 2 * R0;
-    ctx.font = 'bold ' + (0.105 * R0).toFixed(1) + 'px Georgia, "Times New Roman", serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'white'; ctx.fillText('A', cx + sk * sa, cy - sk * ca + 0.006 * R0);
-    ctx.fillStyle = DUNKEL; ctx.fillText('B', cx - sk * sa, cy + sk * ca + 0.006 * R0);
+    setze('A', 'A', wortMass('A', 0.12 * R0, 'bold', 0), bei(0, -sk), 'white');
+    setze('B', 'B', wortMass('B', 0.12 * R0, 'bold', 0), bei(0, sk), DUNKEL);
     federInfo.luft = null;
-    if (z.fuellung !== 'beidseitig') {   // leerer Bauch B: gross "Luft", aufrecht wie A und B
-      const sL = (GF.SE + GEO.YE) / 2 * R0 + 0.01 * R0, X = cx - sL * sa, Y = cy + sL * ca;
-      ctx.font = 'bold ' + (0.1 * R0).toFixed(1) + 'px Georgia, "Times New Roman", serif';
-      ctx.fillStyle = '#5d6d7e'; ctx.fillText('Luft', X, Y);
-      federInfo.luft = [X, Y];
+    if (z.fuellung !== 'beidseitig') {
+      // leerer Bauch B: "Luft" mit weissem Saum (die Luftstriche laufen nicht durch das Wort), so nah an der Kappe B,
+      // wie es die Drehlage erlaubt: der Kasten endet 0,012 R0 vor ihrem Rand. Die Schrift ist hoechstens so breit,
+      // dass das Wort auch quer liegend (Sanduhr waagerecht) zwischen Kappe und Engstelle passt.
+      let m = wortMass('Luft', 0.11 * R0, 'bold', 0.008 * R0);
+      const frei = (GEO.KAPPE0 - 0.006 - 0.012 - GF.SE - 0.005) * R0;
+      if (2 * m.hw > frei) m = wortMass('Luft', 0.11 * R0 * (frei - 0.016 * R0) / (2 * m.hw - 0.016 * R0), 'bold', 0.008 * R0);
+      const sL = Math.min((GF.SE + GEO.YE) / 2 * R0 + 0.01 * R0, (GEO.KAPPE0 - 0.006 - 0.012) * R0 - extS(m));
+      const P = bei(0, sL);
+      setze('luft', 'Luft', m, P, '#5d6d7e');
+      federInfo.luft = P;
     }
-    federInfo.zu = null;
-    if (z.hahn === 'zu') {
-      const x = -0.5 * R0, y = GF.HAHN_S * R0, X = cx + x * ca - y * sa, Y = cy + x * sa + y * ca;
-      ctx.font = 'bold ' + (0.16 * R0).toFixed(1) + 'px Georgia, "Times New Roman", serif';
-      ctx.lineJoin = 'round'; ctx.lineWidth = 0.04 * R0; ctx.strokeStyle = 'white'; ctx.strokeText('zu', X, Y + 0.01 * R0);
-      ctx.fillStyle = '#263238'; ctx.fillText('zu', X, Y + 0.01 * R0);
-      federInfo.zu = [X, Y];
-    }
+    // Hahnstellung als Wort links neben dem Griff, auf Hoehe der Kugel: zu gross und kraeftig, auf klein in der
+    // Farbe der Glaskontur. Der Kasten endet quer (Glas-x) 0,015 R0 vor dem Ende des geschlossenen Griffs samt Saum,
+    // also auch vor Strahl, Kugel, offenem Griff und rotem Pfeil.
+    federInfo.zu = null; federInfo.auf = null;
+    const zu = z.hahn === 'zu', mH = zu ? wortMass('zu', 0.16 * R0, 'bold', 0.02 * R0) : wortMass('auf', 0.1 * R0, 'bold', 0.01 * R0);
+    const xH = -(HEBEL_X + 0.2 + 0.0375 + 0.015) * R0 - extX(mH), PH = bei(xH, GF.HAHN_S * R0);
+    setze(zu ? 'zu' : 'auf', zu ? 'zu' : 'auf', mH, PH, zu ? '#263238' : '#5d6d7e');
+    if (zu) federInfo.zu = PH; else federInfo.auf = PH;
+  }
+  // Schriftkasten eines Wortes (Canvas-px): halbe Breite und Hoehe samt Saum, dazu der Versatz vom Kastenmittelpunkt
+  // zum Bezugspunkt von fillText (textAlign center, textBaseline middle)
+  function wortMass(text, px, gewicht, saum) {
+    const font = gewicht + ' ' + px.toFixed(1) + 'px Georgia, "Times New Roman", serif';
+    ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const t = ctx.measureText(text), l = t.actualBoundingBoxLeft, r = t.actualBoundingBoxRight;
+    const o = t.actualBoundingBoxAscent, u = t.actualBoundingBoxDescent;
+    return { font: font, saum: saum, hw: (l + r) / 2 + saum, hh: (o + u) / 2 + saum, dx: (l - r) / 2, dy: (o - u) / 2 };
+  }
+  function wortZeichnen(text, m, X, Y, farbe) {
+    ctx.font = m.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (m.saum > 0) { ctx.lineJoin = 'round'; ctx.lineWidth = 2 * m.saum; ctx.strokeStyle = 'white'; ctx.strokeText(text, X + m.dx, Y + m.dy); }
+    ctx.fillStyle = farbe; ctx.fillText(text, X + m.dx, Y + m.dy);
   }
 
   // ---------- Schreiber der Feder: uC blau, i rot gestrichelt, Quelle grau; eigener Ringpuffer ----------
@@ -2104,7 +2139,6 @@ if (typeof module !== 'undefined') module.exports = MODELL;
     if (feder) {
       const z = st.f.z, zu = z.hahn === 'zu';
       el.hahnTaste.textContent = zu ? 'Hahn öffnen' : 'Hahn schließen';     // die Taste sagt, was sie tun wird
-      el.hahnTaste.setAttribute('aria-pressed', zu ? 'true' : 'false');
       el.fuellWahl.querySelectorAll('button').forEach(b => {
         b.classList.toggle('an', b.dataset.f === z.fuellung);
         b.setAttribute('aria-pressed', b.dataset.f === z.fuellung ? 'true' : 'false');
@@ -2284,7 +2318,8 @@ if (typeof module !== 'undefined') module.exports = MODELL;
         laeuft: f.laeuft, auto: f.auto ? f.auto.f : null, bew: !!f.bew, moment: f.moment, ziel: f.ziel, lag: lagTextF(),
         cx: LY && LY.cx, cy: LY && LY.cy, R0: LY && LY.R0, pegelA: pegelF[0], pegelB: pegelF[1],
         weg: M.federWeg(z.q), hub: GF.HUB, scheibe: federInfo && federInfo.scheibe, strahl: federInfo && federInfo.strahl,
-        pfeil: federInfo && federInfo.pfeil, zuText: federInfo && federInfo.zu, lineal: federInfo && federInfo.lineal,
+        pfeil: federInfo && federInfo.pfeil, zuText: federInfo && federInfo.zu, aufText: federInfo && federInfo.auf,
+        textKasten: federInfo && federInfo.kasten, federn: federInfo && federInfo.federn, lineal: federInfo && federInfo.lineal,
         linieZuA: federInfo && federInfo.linieZuA, luftText: federInfo && federInfo.luft, ze: GF.ZE,
         kappeA: LY && [LY.cx + Math.sin((90 - z.winkel) * D2R) * 0.93 * LY.R0, LY.cy - Math.cos((90 - z.winkel) * D2R) * 0.93 * LY.R0] };
     }
