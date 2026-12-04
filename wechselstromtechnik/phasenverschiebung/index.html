@@ -990,11 +990,13 @@ if (typeof module !== 'undefined') module.exports = MODELL;
   // Bauch ab SE (Anfang halbe Breite WB0). HUB: Federweg bei voller Ladung der weichen Feder, DD: halbe Scheibendicke.
   // Der Zylinder ist so lang wie moeglich (Kappen fest, Baeuche kurz). Bei vollem Hub bleiben der gedrueckten
   // Feder noch 0,11 R0: genug, dass zwischen ihren Windungen Luecken bleiben (sonst saehe sie aus wie die Scheibe).
-  // XS: Skala aussen am Zylinder (Seite x > 0), XP/PFEIL_S: roter Strompfeil (Seite x < 0, Fuss an der Engstelle A),
-  // HAHN: Hahn in der Engstelle A.
+  // XS: Skala aussen am Zylinder (Seite x > 0), XP/PFEIL_S: roter Strompfeil (Seite x < 0, Fuss neben dem Zylinderende
+  // A, so weit zur Mitte geschoben, dass "offen" am offenen Griff frei steht), HAHN: Hahn in der Engstelle A.
   const GF = { ZE: 0.53, ZW: 0.165, SE: 0.67, WB0: 0.085, EW: [0.028, 0.05, 0.084], HUB: 0.38, DD: 0.03,
-    XS: 0.27, XP: 0.30, PFEIL_S: -0.585, HAHN_S: -0.625, HAHN_R: 0.09 };
-  const F_BAND = 0.05;         // Strahl: halbe Bandbreite je U/R (in R0), erst bei 2 U/R gekappt; in der Engstelle hoechstens der Hals
+    XS: 0.27, XP: 0.30, PFEIL_S: -0.42, HAHN_S: -0.625, HAHN_R: 0.09 };
+  const F_BAND = 0.085;        // Strahl: halbe Breite am breiten Ende des Keils je U/R (in R0), erst bei 2 U/R gekappt
+  const F_ENG = 0.3;           // Strahl in der Engstelle: Anteil von F_BAND (hoechstens der Hals), so tritt er schmal aus
+  const F_LK = [0.12, 0.14], F_LB = [0.1, 0.14];   // Keillaenge in Kammer bzw. Bauch: a + b * |i| (in R0, je U/R)
   const HEBEL_X = 0.16;        // Hahngriff: Drehpunkt neben dem Hals (in R0, Seite x < 0), damit er den Strahl nicht verdeckt
   const F_PFEIL = 0.25;        // Pfeillaenge je U/R (in R0), gekappt bei 2 U/R
   const QUELLE_GRAU = '#4f565d';   // Quelle: Lineal, Kurve im Schreiber und Legende
@@ -1556,20 +1558,23 @@ if (typeof module !== 'undefined') module.exports = MODELL;
       g.stroke();
     }
   }
-  // Strahl aus der Engstelle stromab: schmal an der Engstelle, breiter und laenger mit dem Strom.
+  // Strahl als Keil: vom Eingang der Engstelle (yIn) durch sie hindurch schmal (halbe Breite wN) bis zu ihrem
+  // Ausgang (yAus), dort faechert er stromab (Richtung dir) auf die halbe Breite wD auf (erst rasch, dann fast
+  // gerade: Seiten als Bezierbogen) und endet nach L in einer stumpfen Spitze (Front wie ein Winkel). Schmal = woher,
+  // breit mit Spitze = wohin: die Form zeigt die Fliessrichtung auch ohne Pfeil.
   // In Luft (Wasser nur auf Seite A) nur feine, laufende Luftstriche.
-  // Strahl als gefuelltes Band: vom Eingang der Engstelle (yIn) durch sie hindurch (halbe Breite wN) bis zu ihrem
-  // Ausgang (yAus), dort faechert es auf die halbe Breite wD auf und laeuft L weit in den Raum stromab (Richtung dir).
-  function bandPfad(yIn, yAus, dir, wN, wD, L) {
-    const fan = Math.min(0.35 * L, 0.05 * LY.R0), tip = Math.min(wD, 0.4 * L);
-    const yF = yAus + dir * fan, yT = yAus + dir * L, yK = yT - dir * tip, h = dir * fan * 0.5;
+  const keilSpitze = (wD, L) => Math.min(0.6 * wD, 0.4 * L);
+  function keilPfad(yIn, yAus, dir, wN, wD, L) {
+    const yT = yAus + dir * L, yK = yT - dir * keilSpitze(wD, L), yC = yAus + dir * 0.25 * (L - keilSpitze(wD, L));
     ctx.beginPath();
-    ctx.moveTo(-wN, yIn); ctx.lineTo(-wN, yAus);
-    ctx.bezierCurveTo(-wN, yAus + h, -wD, yF - h, -wD, yF);
-    ctx.lineTo(-wD, yK); ctx.quadraticCurveTo(-wD, yT, 0, yT); ctx.quadraticCurveTo(wD, yT, wD, yK);
-    ctx.lineTo(wD, yF);
-    ctx.bezierCurveTo(wD, yF - h, wN, yAus + h, wN, yAus);
-    ctx.lineTo(wN, yIn); ctx.closePath();
+    ctx.moveTo(-wN, yIn); ctx.lineTo(-wN, yAus); ctx.quadraticCurveTo(-wD, yC, -wD, yK); ctx.lineTo(0, yT);
+    ctx.lineTo(wD, yK); ctx.quadraticCurveTo(wD, yC, wN, yAus); ctx.lineTo(wN, yIn); ctx.closePath();
+  }
+  // Halbe Breite des Keils im Abstand h hinter dem Ausgang der Engstelle (auf dem Bezierbogen bis zum Ansatz der Spitze)
+  function keilBreite(h, wN, wD, L) {
+    const lk = Math.max(1e-6, L - keilSpitze(wD, L)), u = Math.max(0, Math.min(1, h / lk));
+    const t = -0.5 + Math.sqrt(0.25 + 2 * u);      // y(t) = lk * (0.5 t + 0.5 t^2) mit Kontrollpunkt bei 0,25 lk
+    return wN + (wD - wN) * (1 - (1 - Math.min(1, t)) * (1 - Math.min(1, t)));
   }
   // In Luft (Wasser nur auf Seite A) kein Band, nur feine, laufende Luftstriche
   function luftStriche(yIn, yAus, dir, wN, L) {
@@ -1581,28 +1586,28 @@ if (typeof module !== 'undefined') module.exports = MODELL;
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
   }
   // Strahl durch beide Engstellen (nach Federn, Scheibe und Hahnkugel gezeichnet, damit nichts ihn verdeckt).
-  // Halbe Breite stromab wD = F_BAND * |i| (gekappt erst bei 2 U/R), in der Engstelle hoechstens der Hals;
+  // Halbe Breite am breiten Ende wD = F_BAND * |i| (gekappt erst bei 2 U/R), in der Engstelle F_ENG * wD, hoechstens der Hals;
   // Laenge stromab ebenfalls mit |i| (Kammer bis vor die Scheibe, Bauch bis vor die Kappe).
   // Engstelle A: i > 0 aus Bauch A in Kammer A, i < 0 aus Kammer A in Bauch A; Engstelle B entsprechend.
   function strahlZeichnen(z, sd, iRel) {
     const a = Math.abs(iRel);
     if (a < F_SCHWELLE) return;
     const R0 = LY.R0, gi = GEO.GW / 2 * R0, zi = GF.ZE * R0 - gi, ze = GF.ZE * R0, se = GF.SE * R0, dd = GF.DD * R0;
-    const d = Math.sign(iRel), am = Math.min(a, 2), wD = F_BAND * am * R0, wN = Math.min(GF.EW[z.hals] * R0 - gi, wD);
+    const d = Math.sign(iRel), am = Math.min(a, 2), wD = F_BAND * am * R0, wN = Math.min(GF.EW[z.hals] * R0 - gi, F_ENG * wD);
     const kLen = d > 0 ? sd - dd + zi : zi - sd - dd;     // Kammer stromab: Zylinderende bis Scheibe
-    const LK = Math.max(0, Math.min(kLen + gi - 0.015 * R0, (0.1 + 0.1 * am) * R0));
-    const LB = Math.min((GEO.YE - GF.SE - 0.02) * R0, (0.07 + 0.09 * am) * R0);
-    const beid = z.fuellung === 'beidseitig';
+    const LK = Math.max(0, Math.min(kLen + gi - 0.015 * R0, (F_LK[0] + F_LK[1] * am) * R0));
+    const LB = Math.min((GEO.YE - GF.SE - 0.02) * R0, (F_LB[0] + F_LB[1] * am) * R0);
+    const beid = z.fuellung === 'beidseitig', wK = Math.min(wD, (GF.ZW - GEO.GW / 2 - 0.015) * R0);   // im Zylinder hoechstens fast seine Weite
     [-1, 1].forEach(seite => {
       const inKammer = seite * d < 0, aus = seite * (inKammer ? ze : se), ein = aus - d * (se - ze + 0.02 * R0);
-      const L = inKammer ? LK : LB;
+      const L = inKammer ? LK : LB, wE = inKammer ? wK : wD;
       if (seite > 0 && !beid) { luftStriche(ein, aus, d, wN, L); return; }
-      bandPfad(ein, aus, d, wN, wD, L);
+      keilPfad(ein, aus, d, wN, wE, L);
       ctx.fillStyle = BAND; ctx.fill();
-      ctx.lineJoin = 'round'; ctx.lineWidth = Math.min(0.01 * R0, 0.4 * wD); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.stroke();   // heller Rand, bei duennem Band schmaler
-      punkteImBand(ein, aus, d, wN, wD, L, a);
+      ctx.lineJoin = 'round'; ctx.lineWidth = Math.min(0.01 * R0, 0.4 * wE); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.stroke();   // heller Rand, bei duennem Band schmaler
+      keilZeichen(ein, aus, d, wN, wE, L);
     });
-    federInfo.strahl = { richtung: d, staerke: a, breiteEng: 2 * wN / R0, breite: 2 * wD / R0, laengeKammer: LK / R0, laengeBauch: LB / R0 };
+    federInfo.strahl = { richtung: d, staerke: a, breiteEng: 2 * wN / R0, breite: 2 * wD / R0, breiteKammer: 2 * wK / R0, laengeKammer: LK / R0, laengeBauch: LB / R0 };
   }
   // Schraubenfeder von y0 (Zylinderende) bis y1 (Scheibe); k > 0 gedrueckt, k < 0 gedehnt (Kraft wie uC/U).
   // Stauchung zeigen Farbe und Windungsabstand: gedrueckt dunkles Blaugrau (nie so schwarz wie die Scheibe) und eng,
@@ -1659,21 +1664,28 @@ if (typeof module !== 'undefined') module.exports = MODELL;
     ctx.fillStyle = '#111a22';
     ctx.fillRect(-zw, sd - dd, 2 * zw, 2 * dd);
   }
-  // Laufende helle Punkte im Band (nur wo Wasser ist), immer stromab. Tempo wie der Strom (FS.lauf), Zahl auch:
-  // jeder Platz hat eine feste Schwelle (gleichmaessig gestreut), sichtbar ab |i| > 1,2 U/R * Schwelle.
-  // Bei 0,06 U/R laeuft so ein einzelner Punkt, ab 1,2 U/R alle 18. Zwei Spuren je halb so weit aussen wie das Band.
-  function punkteImBand(ein, aus, dir, wN, wD, L, a) {
-    const R0 = LY.R0, N = 9, r = 0.012 * R0, frei = a / 1.2, fan = Math.min(0.35 * L, 0.05 * R0);
-    const yEnde = aus + dir * 0.8 * L, lang = Math.abs(yEnde - ein);
-    ctx.beginPath();
-    for (let k = 0; k < N; k++) for (let spur = 0; spur < 2; spur++) {
-      if ((k * 0.618034 + 0.5 * spur) % 1 >= frei) continue;
-      const u = ((k + 0.5 * spur) / N + FS.lauf) % 1, y = ein + dir * u * lang, hinter = dir * (y - aus);
-      const w = hinter <= 0 ? wN : wN + (wD - wN) * Math.min(1, hinter / fan);
-      const x = (spur ? 1 : -1) * 0.45 * w;
-      ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 2 * Math.PI);
+  // Laufende Zeichen im Strahl (nur wo Wasser ist), immer stromab, Tempo wie der Strom (FS.lauf): in der Engstelle
+  // zwei kleine Punkte, im Keil drei weisse Winkel (Chevrons), deren Spitze stromab zeigt wie die Spitze des Keils.
+  // Ein Winkel ist so breit wie 70 % des Keils an seiner Stelle; zu schmale (unter 0,013 R0 halbe Spannweite)
+  // entfallen, an den Enden blenden sie weich ein und aus. Die Linien sind duenn, damit die Keilform ganz bleibt.
+  function keilZeichen(ein, aus, dir, wN, wD, L) {
+    const R0 = LY.R0, lang = Math.abs(aus - ein), rp = Math.min(0.0065 * R0, 0.5 * wN);
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    if (rp >= 0.8) {
+      ctx.beginPath();
+      for (let k = 0; k < 2; k++) { const y = ein + dir * ((k / 2 + FS.lauf) % 1) * lang; ctx.moveTo(rp, y); ctx.arc(0, y, rp, 0, 2 * Math.PI); }
+      ctx.fill();
     }
-    ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = 'white';
+    for (let k = 0; k < 3; k++) {
+      const u = (k / 3 + FS.lauf) % 1, h = (0.12 + 0.7 * u) * L, hs = 0.7 * keilBreite(h, wN, wD, L);
+      if (hs < 0.013 * R0) continue;
+      const y = aus + dir * h, t = 0.55 * hs;
+      ctx.globalAlpha = 0.9 * Math.min(1, u / 0.15, (1 - u) / 0.15);
+      ctx.beginPath(); ctx.moveTo(-hs, y - dir * t); ctx.lineTo(0, y); ctx.lineTo(hs, y - dir * t);
+      ctx.lineWidth = Math.max(1.2, Math.min(0.009 * R0, 0.2 * hs)); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
   }
   // Hahn in der Engstelle A: Kugel mit Bohrung, Griff seitlich neben dem Hals (wie beim Kugelhahn). Offen: Bohrung
   // laengs, Griff parallel zum Hals; zu: Bohrung und Griff quer. Die Kugel liegt unter dem Strahl, der Griff daneben.
@@ -1711,8 +1723,8 @@ if (typeof module !== 'undefined') module.exports = MODELL;
     ctx.beginPath(); ctx.moveTo(xs + 0.006 * R0, sd); ctx.lineTo(xs - tl, sd - tw); ctx.lineTo(xs - tl, sd + tw); ctx.closePath();
     ctx.fillStyle = BLAU; ctx.fill();
   }
-  // Roter Pfeil neben der Engstelle A (Seite ohne Skala): Laenge F_PFEIL je U/R (linear ab 0, gekappt bei 2 U/R),
-  // ein Ende an der Engstelle A, Spitze in Fliessrichtung (A nach B: weg von der Engstelle, B nach A: zu ihr hin)
+  // Roter Pfeil neben dem Zylinderende A (Seite ohne Skala): Laenge F_PFEIL je U/R (linear ab 0, gekappt bei 2 U/R),
+  // ein Ende bei PFEIL_S, Spitze in Fliessrichtung (A nach B: weg von der Engstelle, B nach A: zu ihr hin)
   function stromPfeil(iRel) {
     const a = Math.abs(iRel);
     if (a < F_SCHWELLE) return;
@@ -1787,25 +1799,78 @@ if (typeof module !== 'undefined') module.exports = MODELL;
     setze('B', 'B', wortMass('B', 0.12 * R0, 'bold', 0), bei(0, sk), DUNKEL);
     federInfo.luft = null;
     if (z.fuellung !== 'beidseitig') {
-      // leerer Bauch B: "Luft" mit weissem Saum (die Luftstriche laufen nicht durch das Wort), so nah an der Kappe B,
-      // wie es die Drehlage erlaubt: der Kasten endet 0,012 R0 vor ihrem Rand. Die Schrift ist hoechstens so breit,
-      // dass das Wort auch quer liegend (Sanduhr waagerecht) zwischen Kappe und Engstelle passt.
-      let m = wortMass('Luft', 0.11 * R0, 'bold', 0.008 * R0);
-      const frei = (GEO.KAPPE0 - 0.006 - 0.012 - GF.SE - 0.005) * R0;
-      if (2 * m.hw > frei) m = wortMass('Luft', 0.11 * R0 * (frei - 0.016 * R0) / (2 * m.hw - 0.016 * R0), 'bold', 0.008 * R0);
-      const sL = Math.min((GF.SE + GEO.YE) / 2 * R0 + 0.01 * R0, (GEO.KAPPE0 - 0.006 - 0.012) * R0 - extS(m));
-      const P = bei(0, sL);
+      // leerer Bauch B: "Luft" mit weissem Saum (die Luftstriche laufen nicht durch das Wort) im Innenraum von
+      // Bauch B, Lage und Groesse aus luftLage/luftMass (beruehrt in keiner Drehlage Kappe oder Glas)
+      const m = luftMass(), L = luftLage(m.hw / R0, m.hh / R0, ca, sa);
+      const P = bei(L[0] * R0, L[1] * R0);
       setze('luft', 'Luft', m, P, '#5d6d7e');
       federInfo.luft = P;
     }
-    // Hahnstellung als Wort links neben dem Griff, auf Hoehe der Kugel: zu gross und kraeftig, auf klein in der
-    // Farbe der Glaskontur. Der Kasten endet quer (Glas-x) 0,015 R0 vor dem Ende des geschlossenen Griffs samt Saum,
-    // also auch vor Strahl, Kugel, offenem Griff und rotem Pfeil.
-    federInfo.zu = null; federInfo.auf = null;
-    const zu = z.hahn === 'zu', mH = zu ? wortMass('zu', 0.16 * R0, 'bold', 0.02 * R0) : wortMass('auf', 0.1 * R0, 'bold', 0.01 * R0);
-    const xH = -(HEBEL_X + 0.2 + 0.0375 + 0.015) * R0 - extX(mH), PH = bei(xH, GF.HAHN_S * R0);
-    setze(zu ? 'zu' : 'auf', zu ? 'zu' : 'auf', mH, PH, zu ? '#263238' : '#5d6d7e');
-    if (zu) federInfo.zu = PH; else federInfo.auf = PH;
+    // Hahnstellung als Wort dicht am Griff. zu: gross und kraeftig hinter dem Ende des quer stehenden Griffs, der
+    // Kasten endet quer (Glas-x) 0,015 R0 vor dem Griff samt Saum. offen: klein in der Farbe der Glaskontur aussen
+    // neben dem Drehpunkt des laengs stehenden Griffs, der Kasten endet 0,02 R0 vor ihm; laengs (Glas-s) moeglichst
+    // auf Hoehe der Kugel, aber mindestens 0,04 R0 vor dem Pfeil (samt Saum) und 0,02 R0 vor der Schulter von Bauch A.
+    federInfo.zu = null; federInfo.offen = null;
+    if (z.hahn === 'zu') {
+      const m = wortMass('zu', 0.16 * R0, 'bold', 0.02 * R0);
+      const P = bei(-(HEBEL_X + 0.2 + 0.0375 + 0.015) * R0 - extX(m), GF.HAHN_S * R0);
+      setze('zu', 'zu', m, P, '#263238');
+      federInfo.zu = P;
+    } else {
+      const m = wortMass('offen', 0.09 * R0, 'bold', 0.01 * R0), eS = extS(m) / R0, rechts = HEBEL_X + 0.0375 + 0.02;
+      const sOben = GF.PFEIL_S - 0.015 - 0.04 - eS, sUnten = -schulterA(rechts + 0.02) + eS;
+      const P = bei(-rechts * R0 - extX(m), Math.min(sOben, Math.max(sUnten, GF.HAHN_S)) * R0);
+      setze('offen', 'offen', m, P, '#5d6d7e');
+      federInfo.offen = P;
+    }
+  }
+  // "Luft" im Bauch B (Masse in R0, Glas-System): so nah an der Kappe B, wie es die Drehlage erlaubt (der Kasten
+  // endet 0,008 R0 vor ihrem Rand); bei schraeger Lage rueckt das Wort quer so, dass seine unterste Ecke zur Achse
+  // kommt, denn dort ist der Hals. hw, hh: halbe Kastenmasse samt Saum (Canvas-Achsen). Liefert [x, s] der Mitte.
+  const LUFT_KAPPE = GEO.KAPPE0 - 0.006 - 0.008;
+  function luftLage(hw, hh, ca, sa) {
+    const eS = hw * Math.abs(sa) + hh * Math.abs(ca);
+    let tief = null;
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const e = [a * hw * ca + b * hh * sa, -a * hw * sa + b * hh * ca];
+      if (!tief || e[1] < tief[1]) tief = e;
+    }
+    return [-tief[0] * Math.abs(2 * sa * ca), Math.min((GF.SE + GEO.YE) / 2 + 0.01, LUFT_KAPPE - eS)];
+  }
+  // Liegt der Kasten (Mitte x0, s0) samt 0,003 R0 Abstand im Innenraum von Bauch B bzw. Hals B?
+  function luftFrei(hw, hh, ca, sa, x0, s0, ew) {
+    const gi = GEO.GW / 2, mg = 0.003, E = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    for (let k = 0; k < 4; k++) for (let j = 0; j < 12; j++) {
+      const t = j / 12, a = E[k][0] + (E[(k + 1) % 4][0] - E[k][0]) * t, b = E[k][1] + (E[(k + 1) % 4][1] - E[k][1]) * t;
+      const x = x0 + a * hw * ca + b * hh * sa, s = s0 - a * hw * sa + b * hh * ca;
+      if (s > LUFT_KAPPE + 1e-9) return false;
+      if (s >= GF.SE + gi + mg ? Math.abs(x) > profilF(s) - gi - mg : (s < GF.ZE || Math.abs(x) > ew - gi - mg)) return false;
+    }
+    return true;
+  }
+  // Schriftgroesse von "Luft" (zwischengespeichert): hoechstens 0,11 R0, so klein wie noetig, dass das Wort in allen
+  // Drehlagen (Schritt 2 Grad) auch beim engen Hals frei liegt; dieselbe Groesse fuer alle Haelse
+  const LUFT_MASS = {};
+  function luftMass() {
+    const R0 = LY.R0, key = R0.toFixed(2);
+    if (LUFT_MASS[key]) return LUFT_MASS[key];
+    let px = 0.11 * R0, m;
+    for (let n = 0; n < 25; n++, px *= 0.97) {
+      m = wortMass('Luft', px, 'bold', 0.008 * R0);
+      let frei = true;
+      for (let g = 0; g < 360 && frei; g += 2) {
+        const al = g * D2R, ca = Math.cos(al), sa = Math.sin(al), L = luftLage(m.hw / R0, m.hh / R0, ca, sa);
+        frei = luftFrei(m.hw / R0, m.hh / R0, ca, sa, L[0], L[1], GF.EW[0]);
+      }
+      if (frei) break;
+    }
+    return (LUFT_MASS[key] = m);
+  }
+  // Wo die Aussenkante von Bauch A (samt Glasrand) die halbe Breite x erreicht (Betrag von s, in R0)
+  function schulterA(x) {
+    let lo = GF.SE, hi = GEO.YE;
+    for (let k = 0; k < 30; k++) { const mi = (lo + hi) / 2; if (profilF(mi) + GEO.GW / 2 < x) lo = mi; else hi = mi; }
+    return lo;
   }
   // Schriftkasten eines Wortes (Canvas-px): halbe Breite und Hoehe samt Saum, dazu der Versatz vom Kastenmittelpunkt
   // zum Bezugspunkt von fillText (textAlign center, textBaseline middle)
@@ -2318,7 +2383,7 @@ if (typeof module !== 'undefined') module.exports = MODELL;
         laeuft: f.laeuft, auto: f.auto ? f.auto.f : null, bew: !!f.bew, moment: f.moment, ziel: f.ziel, lag: lagTextF(),
         cx: LY && LY.cx, cy: LY && LY.cy, R0: LY && LY.R0, pegelA: pegelF[0], pegelB: pegelF[1],
         weg: M.federWeg(z.q), hub: GF.HUB, scheibe: federInfo && federInfo.scheibe, strahl: federInfo && federInfo.strahl,
-        pfeil: federInfo && federInfo.pfeil, zuText: federInfo && federInfo.zu, aufText: federInfo && federInfo.auf,
+        pfeil: federInfo && federInfo.pfeil, zuText: federInfo && federInfo.zu, offenText: federInfo && federInfo.offen,
         textKasten: federInfo && federInfo.kasten, federn: federInfo && federInfo.federn, lineal: federInfo && federInfo.lineal,
         linieZuA: federInfo && federInfo.linieZuA, luftText: federInfo && federInfo.luft, ze: GF.ZE,
         kappeA: LY && [LY.cx + Math.sin((90 - z.winkel) * D2R) * 0.93 * LY.R0, LY.cy - Math.cos((90 - z.winkel) * D2R) * 0.93 * LY.R0] };
