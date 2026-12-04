@@ -11,7 +11,8 @@
   --irotschrift: #9e1b1b;  /* Schrift fuer i: dunkleres Rot, auf Weiss etwa 8:1 */
   --warnfarbe: #263238;   /* Warnmarken der Membran: Anthrazit, hebt sich vom roten Strom ab */
   --orange: #b36b00; --grau: #8194a8; --linie: #dce5ee;
-  --wasser: #dcebf8; --wand: #5d6d7e; --bauteil: #2c3e50; }
+  --wasser: #dcebf8; --wand: #5d6d7e; --bauteil: #2c3e50;
+  --quelle: #6b7f94; }      /* Feder: Hoehenunterschied der Sanduhr als grauer Bezug */
 /* Alles in rem: waechst mit der Bildschirmbreite (16:9-Beamer), begrenzt durch die Hoehe */
 html { font-size: clamp(15px, min(1.5vw, 2.667vh), 60px); }   /* 3840x2160 bei dpr 1 = doppelte 1920x1080 */
 * { box-sizing: border-box; }
@@ -66,6 +67,9 @@ button:disabled { opacity: 0.38; cursor: default; background: white; }
 .lu { border-top: max(5px, 0.173rem) solid var(--hblue); }   /* bis 1920 px 5 px, bei 4K mit dpr 1 doppelt */
 .li { border-top: max(5px, 0.173rem) dashed var(--irot); }
 .lu + b, .li + b { font-weight: normal; }
+.lq { display: inline-block; width: 2rem; height: 0; vertical-align: middle; margin-right: 0.35rem;
+  border-top: max(2.5px, 0.09rem) solid var(--quelle); }
+.legende .q { color: #4a5a6a; }
 .legende .u { color: var(--hblue); }
 .legende .i { color: var(--irotschrift); }
 #hinktGrad { color: var(--irotschrift); font-size: 0.9rem; white-space: nowrap; }
@@ -89,6 +93,7 @@ button:disabled { opacity: 0.38; cursor: default; background: white; }
 .kurveU { fill: none; stroke: var(--hblue); stroke-width: 4.6; stroke-linejoin: round; }
 .kurveI { fill: none; stroke: var(--irot); stroke-width: 4.6; stroke-dasharray: 14 8;
   stroke-linejoin: round; }
+.kurveQ { fill: none; stroke: var(--quelle); stroke-width: 2.6; stroke-linejoin: round; }
 .rand { stroke: var(--warnfarbe); stroke-width: 8; fill: none; }
 .marke { stroke: var(--orange); stroke-width: 3; }
 .punktU { fill: var(--hblue); stroke: white; stroke-width: 2.5; }
@@ -108,6 +113,10 @@ button:disabled { opacity: 0.38; cursor: default; background: white; }
 .radmodus .steuer { gap: 0.3rem 0.8rem; }
 .handzeile { flex: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 0.3rem 0.6rem;
   padding-top: 0.2rem; }
+/* Feder: Wasser und Hals unter dem Schreiber, auf einer Hoehe mit den Tasten unter der Sanduhr */
+#federZeile { justify-content: space-around; gap: 0.3rem 1rem; }
+#federZeile .regler .name { color: var(--hblue); }
+#hals { width: 6.5rem; }
 
 /* Bedienung */
 .steuer { flex: none; display: flex; align-items: center; justify-content: space-between;
@@ -170,6 +179,7 @@ input[type=range]::-moz-range-thumb { width: 1.3rem; height: 1.3rem; border-radi
     <div class="seg" id="bildWahl" role="group" aria-label="Bild wählen">
       <button data-b="membran" class="an">Membran = Kondensator</button>
       <button data-b="rad">Rad = Spule</button>
+      <button data-b="feder">Feder = Kondensator</button>
     </div>
     <p class="sub" id="sub">Bauteil ideal, direkt an der Quelle &middot; Druckscheitel bleibt fest</p>
   </div>
@@ -207,13 +217,14 @@ input[type=range]::-moz-range-thumb { width: 1.3rem; height: 1.3rem; border-radi
         <button id="senkrecht">Senkrecht stellen</button>
         <button id="wenden">Wenden</button>
         <button id="neu">Neu</button>
+        <button id="hahnTaste" aria-pressed="false" hidden>Hahn zu</button>
       </div>
     </div>
 
     <div class="karte bildkarte">
       <div class="kopfzeile">
         <span class="legende">
-          <span class="u"><span class="lu"></span><span id="legU">Druck</span> (Spannung <i>u</i>)</span>
+          <span class="u"><span class="lu"></span><span id="legU">Druck</span><span id="legUz"> (Spannung <i>u</i>)</span></span>
           <span class="i"><span class="li"></span><span id="legI">Strömung</span> (Strom <i>i</i>)</span>
         </span>
         <span id="hinktGrad" hidden></span>
@@ -251,9 +262,11 @@ input[type=range]::-moz-range-thumb { width: 1.3rem; height: 1.3rem; border-radi
           <path id="sMittel" class="mittel"/>
           <g id="sTicks" class="tick"></g>
           <g clip-path="url(#clipSchreiber)">
+            <path id="sKurveQ" class="kurveQ"/>
             <path id="sKurveI" class="kurveI"/>
             <path id="sKurveU" class="kurveU"/>
           </g>
+          <path id="sRand" class="rand"/>
           <g id="sBadge" class="badge" style="display:none">
             <circle cx="0" cy="15" r="15"/><text x="0" y="22.5" text-anchor="middle"></text>
           </g>
@@ -262,6 +275,20 @@ input[type=range]::-moz-range-thumb { width: 1.3rem; height: 1.3rem; border-radi
         </svg>
       </div>
       <div class="fusszeile" id="zeitInfo"></div>
+      <div class="handzeile" id="federZeile" hidden>
+        <div class="regler">
+          <span class="name" id="fuellName">Wasser auf</span>
+          <div class="seg" id="fuellWahl" role="group" aria-labelledby="fuellName">
+            <button data-f="einseitig">einer Seite</button><button data-f="beidseitig">beiden Seiten</button>
+          </div>
+        </div>
+        <div class="regler">
+          <label for="hals">Hals</label>
+          <span class="ende">eng</span>
+          <input type="range" id="hals" min="0" max="2" step="1" value="1">
+          <span class="ende">weit</span>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -304,11 +331,12 @@ var MODELL = (function () {
   const U_DACH = 10;       // V, Spannungsscheitel (Membran: Funktionsgenerator; Rad: Sanduhr senkrecht)
   const C0 = 1e-6;         // F, Kondensator 1 µF (Membran "mittel")
 
-  const STUFEN = { membran: [50, 100, 200, 400], rad: [0.2, 0.4, 0.8, 1.6] };   // Hz (Rad: Automatik)
-  const START_STUFE = { membran: 1, rad: 0 };                                     // 100 Hz, 0,2 Hz
+  const STUFEN = { membran: [50, 100, 200, 400], rad: [0.2, 0.4, 0.8, 1.6], feder: [0.2, 0.4, 0.8, 1.6] };   // Hz (Rad, Feder: Automatik)
+  const START_STUFE = { membran: 1, rad: 0, feder: 0 };                           // 100 Hz, 0,2 Hz, 0,2 Hz
   const GROESSEN = {
     membran: [{ name: 'weich', faktor: 2 }, { name: 'mittel', faktor: 1 }, { name: 'steif', faktor: 0.5 }],
-    rad: [{ name: 'leicht', faktor: 0.5 }, { name: 'mittel', faktor: 1 }, { name: 'schwer', faktor: 2 }]
+    rad: [{ name: 'leicht', faktor: 0.5 }, { name: 'mittel', faktor: 1 }, { name: 'schwer', faktor: 2 }],
+    feder: [{ name: 'weich', faktor: 2 }, { name: 'mittel', faktor: 1 }, { name: 'hart', faktor: 0.5 }]   // Faktor fuer C
   };
   const START_GROESSE = 1;                                  // mittel
   const KAESTCHEN = 10;                                     // Kaestchen auf der Zeitachse (Membran)
@@ -335,6 +363,13 @@ var MODELL = (function () {
       'Höhenunterschied klein – Rad läuft am schnellsten von A nach B',
       'Höhenunterschied fast maximal, B oben – Rad steht gerade, kehrt um',
       'Höhenunterschied klein – Rad läuft am schnellsten von B nach A'
+    ],
+    // Feder: Momente nach der Scheibe (Auftrag Feder, Abschnitt 4)
+    feder: [
+      'Strom am größten Richtung B – Scheibe in der Mitte, Feder entspannt',
+      'Strom null – Scheibe am weitesten bei B, Feder am stärksten gespannt',
+      'Strom am größten Richtung A – Scheibe in der Mitte, Feder entspannt',
+      'Strom null – Scheibe am weitesten bei A, Feder am stärksten gespannt'
     ]
   };
   // Kernsaetze aus der Notiz, Abschnitt 2, im Wortlaut
@@ -342,14 +377,16 @@ var MODELL = (function () {
     membran: ['Kondensator:', 'Erst muss Strom fließen, dann ist Spannung da. Der Strom füllt, die Spannung ist der Füllstand.'],
     rad: ['Spule:', 'Erst muss Spannung anliegen, dann kommt der Strom in Gang. Die Spannung schiebt an, der Strom ist das Tempo.']
   };
+  KERNSATZ.feder = KERNSATZ.membran;      // Kondensator: Kernsatz wortgleich
   const HINKT = {
     membran: 'Die Spannung hinkt dem Strom eine Viertelperiode hinterher.',
-    rad: 'Der Strom hinkt der Spannung knapp eine Viertelperiode hinterher.'
+    rad: 'Der Strom hinkt der Spannung knapp eine Viertelperiode hinterher.',
+    feder: 'Die Spannung an der Feder hinkt dem Strom eine Viertelperiode hinterher.'
   };
 
   function omega(f) { return 2 * Math.PI * f; }
   function pruefeBild(bild) {
-    if (bild !== 'membran' && bild !== 'rad') throw new Error('unbekanntes Bild: ' + bild);
+    if (bild !== 'membran' && bild !== 'rad' && bild !== 'feder') throw new Error('unbekanntes Bild: ' + bild);
   }
   // Geschlossene Formeln gibt es nur fuer die Membran; das Rad rechnet in Zeitschritten (rad...)
   function nurMembran(bild) {
@@ -516,7 +553,98 @@ var MODELL = (function () {
   function radUKaestchen(u) { return U_KAESTCHEN * u / U_DACH; }
   function radIKaestchen(i) { return I_KAESTCHEN_ENDE * i / I_ENDE; }
 
-  return { U_DACH, C0, STUFEN, START_STUFE, GROESSEN, START_GROESSE, KAESTCHEN, KAESTCHEN_ZEIT,
+  // ===================== Feder in der Sanduhr: Zeitschritte =====================
+  // Statt des Rades sitzt im Hals ein Zylinder mit einer dichten Scheibe zwischen zwei Federn (Kondensator),
+  // an beiden Zylinderenden eine Engstelle (Vorwiderstand), in der Engstelle A ein Hahn (Schalter).
+  // q = verschobene Wassermenge, positiv: Scheibe Richtung B (Wasser ist von A nach B geflossen).
+  // Quelle u wie beim Rad nur aus dem Drehwinkel, nie aus dem Fuellstand. Wasser nur auf Seite A:
+  // nur A kann druecken, u = U * max(0, sin). R i = u - q/C, i = dq/dt. Hahn zu: i = 0, q bleibt.
+  const R_FEDER = 10;          // Engstelle "mittel" (Vorwiderstand)
+  const C_FEDER = 0.15;        // Feder "mittel" (Kapazitaet): R*C = 1,5 s
+  const HAELSE = [{ name: 'eng', faktor: 2 }, { name: 'mittel', faktor: 1 }, { name: 'weit', faktor: 0.5 }];   // Faktor fuer R
+  const FUELLUNGEN = ['einseitig', 'beidseitig'];
+  const I_FEDER_REF = U_DACH / R_FEDER;       // Strom beim Senkrechtstellen ab q = 0, Hals mittel
+  const Q_VOLL = 2 * C_FEDER * U_DACH;        // groesste Menge: weiche Feder voll geladen = voller Federweg
+  const MENGE_F = 5;           // Darstellung: Wasser je Bauch bei q = 0 (|q| <= Q_VOLL = 3, also nie leer)
+  const VOLL_F = 0.9;          // ein Bauch ist zu 90 % voll, wenn alles Wasser in ihm ist
+  const F_I_KAESTCHEN = 1.9;   // Schreiber: U/R (Hals mittel) in Kaestchen, 2 U/R (Wenden) passt noch ins Bild
+
+  function halsFaktor(hals) {
+    if (hals === undefined || hals === null) return 1;
+    const e = typeof hals === 'number' ? HAELSE[hals] : HAELSE.find(x => x.name === hals);
+    if (!e) throw new Error('unbekannter Hals: ' + hals);
+    return e.faktor;
+  }
+  function federKapazitaet(feder) { return C_FEDER * faktor('feder', feder); }
+  function federWiderstand(hals) { return R_FEDER * halsFaktor(hals); }
+  function federZeitkonstante(feder, hals) { return federWiderstand(hals) * federKapazitaet(feder); }
+  // Quelle: nur der Drehwinkel zaehlt; einseitig drueckt nur A
+  function federQuelle(winkel, fuellung) {
+    const u = spannung(winkel);
+    return fuellung === 'einseitig' ? Math.max(0, u) : u;
+  }
+  function federStrom(z, u) {
+    return z.hahn === 'zu' ? 0 : (u - z.q / federKapazitaet(z.feder)) / federWiderstand(z.hals);
+  }
+  // u, uC und i aus q und Winkel neu bestimmen (nach Schritt, Hahn, Feder, Hals oder Fuellung)
+  function federAktualisieren(z) {
+    z.u = federQuelle(z.winkel, z.fuellung);
+    z.uC = z.q / federKapazitaet(z.feder);
+    z.i = federStrom(z, z.u);
+    return z;
+  }
+  function federNeu(feder, hals, fuellung, hahn) {
+    return federAktualisieren({ t: 0, n: 0, tZiel: 0, q: 0, i: 0, u: 0, uC: 0, winkel: 0,
+      feder: feder === undefined || feder === null ? START_GROESSE : feder,
+      hals: hals === undefined || hals === null ? START_GROESSE : hals,
+      fuellung: fuellung === 'einseitig' ? 'einseitig' : 'beidseitig', hahn: hahn === 'zu' ? 'zu' : 'auf' });
+  }
+  // Ein Rechenschritt DT mit konstantem u (Winkel der Schrittmitte), exakte Loesung:
+  // q <- C*u + (q - C*u) * exp(-DT/(R*C)). Danach i aus dem Winkel am Schrittende.
+  function federSchritt(z, winkelMitte, winkelEnde) {
+    if (z.hahn !== 'zu') {
+      const C = federKapazitaet(z.feder), qInf = C * federQuelle(winkelMitte, z.fuellung);
+      z.q = qInf + (z.q - qInf) * Math.exp(-DT / (federWiderstand(z.hals) * C));
+    }
+    z.n += 1;
+    z.t = z.n * DT;
+    z.winkel = winkelEnde;
+    return federAktualisieren(z);
+  }
+  // wie radVoran; jeSchritt(z, qAlt, iAlt, uCAlt): optional, true = hier anhalten
+  function federVoran(z, dauer, winkelBei, jeSchritt) {
+    z.tZiel += dauer;
+    while ((z.n + 1) * DT <= z.tZiel + 1e-9) {
+      const t0 = z.n * DT, qAlt = z.q, iAlt = z.i, uCAlt = z.uC;
+      federSchritt(z, winkelBei(t0 + DT / 2), winkelBei(t0 + DT));
+      if (jeSchritt && jeSchritt(z, qAlt, iAlt, uCAlt)) { z.tZiel = z.t; break; }
+    }
+    return z;
+  }
+  // Momente 1..4 nach der Scheibe: 1 Scheibe geht Richtung B durch die Mitte, 2 Scheibe kehrt bei B um
+  // (i geht von + nach -), 3 Scheibe geht Richtung A durch die Mitte, 4 Scheibe kehrt bei A um.
+  function federMomentErreicht(n, qAlt, qNeu, iAlt, iNeu) {
+    if (n === 1) return qAlt < 0 && qNeu >= 0;
+    if (n === 2) return iAlt > 0 && iNeu <= 0 && qNeu > 0;
+    if (n === 3) return qAlt > 0 && qNeu <= 0;
+    if (n === 4) return iAlt < 0 && iNeu >= 0 && qNeu < 0;
+    return false;
+  }
+  // Darstellung: Fuellung der Baeuche (Anteil am Bauch), Federweg (Anteil am vollen Weg), Skala
+  function federFuellung(q, fuellung) {
+    return { a: VOLL_F * (MENGE_F - q) / (2 * MENGE_F),
+      b: fuellung === 'einseitig' ? 0 : VOLL_F * (MENGE_F + q) / (2 * MENGE_F) };
+  }
+  function federWeg(q) { return Math.max(-1, Math.min(1, q / Q_VOLL)); }
+  function federSkala(feder) { return federKapazitaet(feder) * U_DACH / Q_VOLL; }   // Federweg bei uC = U
+  function federUKaestchen(u) { return U_KAESTCHEN * u / U_DACH; }
+  function federIKaestchen(i) { return F_I_KAESTCHEN * i / I_FEDER_REF; }
+
+  return {
+    R_FEDER, C_FEDER, HAELSE, FUELLUNGEN, I_FEDER_REF, Q_VOLL, MENGE_F, VOLL_F, F_I_KAESTCHEN,
+    halsFaktor, federKapazitaet, federWiderstand, federZeitkonstante, federQuelle, federStrom, federAktualisieren,
+    federNeu, federSchritt, federVoran, federMomentErreicht, federFuellung, federWeg, federSkala,
+    federUKaestchen, federIKaestchen, U_DACH, C0, STUFEN, START_STUFE, GROESSEN, START_GROESSE, KAESTCHEN, KAESTCHEN_ZEIT,
     DURCHLAUF_S, U_KAESTCHEN, I_START_KAESTCHEN, RAND_KAESTCHEN, MOMENT_WINKEL,
     MOMENT_TEXT, KERNSATZ, HINKT,
     omega, faktor, kapazitaet, druck, strom, stromScheitel, verschiebung,
@@ -545,25 +673,43 @@ if (typeof module !== 'undefined') module.exports = MODELL;
   const MEMBRAN_STRICH = [4, 7, 11];   // weich, mittel, steif
   const TITEL = {
     membran: 'Gummimembran = Kondensator <span>&middot; es geht nichts hindurch</span>',
-    rad: 'Sanduhr mit schwerem Rad = Spule <span>&middot; Drehzahl ist Strom</span>'
+    rad: 'Sanduhr mit schwerem Rad = Spule <span>&middot; Drehzahl ist Strom</span>',
+    feder: 'Sanduhr mit Scheibe und Federn = Kondensator <span>&middot; Federweg ist Spannung</span>'
   };
   const SUB = {
     membran: 'Bauteil ideal, direkt an der Quelle &middot; Druckscheitel bleibt fest',
-    rad: 'Rad mit etwas Reibung &ndash; das ist der Drahtwiderstand'
+    rad: 'Rad mit etwas Reibung &ndash; das ist der Drahtwiderstand',
+    feder: 'Engstelle im Hals &ndash; das ist der Vorwiderstand'
   };
-  const LEGENDE = { membran: ['Druck', 'Strömung'], rad: ['Höhenunterschied', 'Drehzahl'] };
+  const LEGENDE = { membran: ['Druck', 'Strömung'], rad: ['Höhenunterschied', 'Drehzahl'], feder: ['Federweg', 'Strömung'] };
+  const LEGENDE_U = { membran: ' (Spannung <i>u</i>)', rad: ' (Spannung <i>u</i>)', feder: ' (Spannung an der Feder)' };
+  const BAUTEIL = { membran: 'Membran', rad: 'Rad', feder: 'Feder' };
+  const CANVAS_TEXT = {
+    rad: 'Sanduhr mit schwerem Rad im Hals, mit Finger oder Maus drehbar. Blaues Ende A, Höhenlineal rechts: Spannung. Roter Drehbogen am Rad: Drehzahl, also Strom.',
+    feder: 'Sanduhr mit Zylinder im Hals, darin eine Scheibe zwischen zwei Federn; mit Finger oder Maus drehbar. Blauer Zeiger an der Scheibe: Federweg, also Spannung an der Feder. Roter Pfeil und dunkler Strahl an der Engstelle: Strom. Höhenlineal rechts: Höhenunterschied der Quelle.'
+  };
 
   // Zustand: jede Welt behaelt ihren eigenen
   function radZustandNeu(stufe, groesse) {
     return { stufe: stufe, groesse: groesse, z: M.radNeu(groesse), laeuft: true, moment: null, ziel: null,
       auto: null, bew: null, wHand: 0, diAlt: 0, quelle: 1, wAnz: 0, leerHinweis: { an: false, seit: 0, welcher: 0 } };
   }
+  // Feder: Hals, Fuellung und Hahn stehen im Modellzustand z (sie gehen in die Rechnung ein)
+  function federZustandNeu(stufe, groesse, hals, fuellung, hahn) {
+    return { stufe: stufe, groesse: groesse, z: M.federNeu(groesse, hals, fuellung, hahn), laeuft: true, moment: null,
+      ziel: null, auto: null, bew: null, wHand: 0, wAnz: 0 };
+  }
   const st = {
     bild: 'membran',
     m: { stufe: M.START_STUFE.membran, groesse: M.START_GROESSE, t: 0, laeuft: true, moment: null },
-    r: radZustandNeu(M.START_STUFE.rad, M.START_GROESSE)
+    r: radZustandNeu(M.START_STUFE.rad, M.START_GROESSE),
+    f: federZustandNeu(M.START_STUFE.feder, M.START_GROESSE)
   };
-  const welt = () => st.bild === 'membran' ? st.m : st.r;
+  const sanduhr = () => st.bild !== 'membran';                  // Rad und Feder teilen die Sanduhr
+  const sw = () => st.bild === 'feder' ? st.f : st.r;            // Zustand der gezeigten Sanduhr
+  const welt = () => st.bild === 'membran' ? st.m : sw();
+  // Momente der Feder nur, wo sie stimmen: Automatik, Wasser auf beiden Seiten, Hahn offen
+  const federMomenteFrei = () => !!st.f.auto && st.f.z.fuellung === 'beidseitig' && st.f.z.hahn !== 'zu';
 
   const el = {};
   ['wasser', 'bildTitel', 'bildMembran', 'punkteM', 'membran', 'sub',
@@ -572,8 +718,15 @@ if (typeof module !== 'undefined') module.exports = MODELL;
    'groesse', 'gName', 'gLinks', 'gRechts', 'pause', 'momentZeile', 'kernsatz', 'hinkt', 'bildWahl',
    'wasserFl', 'sanduhr', 'handZeile', 'senkrecht', 'wenden', 'neu', 'oszi', 'schreiber',
    'legU', 'legI', 'hinktGrad', 'autoTaste', 'freqName', 'nurAuto',
-   'sGitterV', 'sStriche', 'sGitterH', 'sMittel', 'sTicks', 'sKurveI', 'sKurveU', 'sBadge', 'sPunktI', 'sPunktU'
+   'sGitterV', 'sStriche', 'sGitterH', 'sMittel', 'sTicks', 'sKurveI', 'sKurveU', 'sBadge', 'sPunktI', 'sPunktU',
+   'legUz', 'sKurveQ', 'sRand', 'hahnTaste', 'federZeile', 'fuellWahl', 'hals'
   ].forEach(id => { el[id] = $(id); });
+  // Dritter Legendeneintrag (Quelle) steht nur im Feder-Bild im Dokument; Rad und Membran bleiben wie vorher, auch im Text
+  const legende = document.querySelector('.legende');
+  el.legQ = document.createElement('span');
+  el.legQ.className = 'q';
+  el.legQ.id = 'legQ';
+  el.legQ.innerHTML = '<span class="lq"></span>Höhenunterschied (Quelle)';
   const momentTasten = Array.from(document.querySelectorAll('.momente button'));
 
   function neu(tag, attrs, eltern) {
@@ -585,7 +738,8 @@ if (typeof module !== 'undefined') module.exports = MODELL;
   function setAttr(e, o) { for (const k in o) e.setAttribute(k, o[k]); }
   const freqM = () => M.STUFEN.membran[st.m.stufe];
   const freqR = () => M.STUFEN.rad[st.r.stufe];
-  const freq = () => st.bild === 'membran' ? freqM() : freqR();
+  const freqS = () => st.bild === 'feder' ? M.STUFEN.feder[st.f.stufe] : freqR();
+  const freq = () => st.bild === 'membran' ? freqM() : freqS();
   const fText = f => f < 1 ? String(f).replace('.', ',') + ' Hz'
     : f < 1000 ? f + ' Hz' : String(f / 1000).replace('.', ',') + ' kHz';
   const zahl = x => String(Math.round(x * 1000) / 1000).replace('.', ',');
@@ -817,7 +971,19 @@ if (typeof module !== 'undefined') module.exports = MODELL;
   const KRANZ = [0.022, 0.045, 0.08], NABE = [0.045, 0.062, 0.085];   // leicht, mittel, schwer
   const KAP = 0.9;             // ein Behaelter ist zu 90 % voll, wenn alles Wasser in ihm ist
   const grund = document.createElement('canvas'), glasH = document.createElement('canvas'),
-    glasV = document.createElement('canvas');
+    glasV = document.createElement('canvas'), glasHF = document.createElement('canvas'), glasVF = document.createElement('canvas');
+  // Feder-Einsatz (Masse in R0, Glas-System, s von der Mitte Richtung B positiv):
+  // Zylinder bis ZE, halbe Breite ZW; Engstelle von ZE bis SE, halbe Breite EW je Hals (eng, mittel, weit);
+  // Bauch ab SE (Anfang halbe Breite WB0). HUB: Federweg bei voller Ladung der weichen Feder, DD: halbe Scheibendicke.
+  // XS: Skala aussen am Zylinder (Seite x > 0), XP: roter Strompfeil (Seite x < 0), HAHN: Hahn in der Engstelle A.
+  const GF = { ZE: 0.40, ZW: 0.165, SE: 0.53, WB0: 0.085, EW: [0.035, 0.055, 0.078], HUB: 0.28, DD: 0.03,
+    XS: 0.25, XP: 0.30, PFEIL_S: -0.40, HAHN_S: -0.465, HAHN_R: 0.068 };
+  function profilF(s) {        // Bauch der Feder-Sanduhr: wie beim Rad, nur kuerzer (beginnt erst bei SE)
+    const { YE, WMAX, WE } = GEO, t = (s - GF.SE) / (YE - GF.SE);
+    if (t < 0.6) return GF.WB0 + (WMAX - GF.WB0) * Math.pow(Math.sin(t / 0.6 * Math.PI / 2), 1.4);
+    const q = (t - 0.6) / 0.4;
+    return WMAX - (WMAX - WE) * q * q;
+  }
   let LY = null;
   function profil(s) {        // halbe Breite des Glases im Abstand s von der Mitte
     const { WN, Y1, YE, WMAX, WE } = GEO;
@@ -865,11 +1031,23 @@ if (typeof module !== 'undefined') module.exports = MODELL;
     ly.glas = glasPfad(R0);
     ly.verlauf = ctx.createLinearGradient(0, cy - R0, 0, cy + R0);
     ly.verlauf.addColorStop(0, '#93cdf2'); ly.verlauf.addColorStop(1, '#3b87c9');
+    // Feder: Baeuche ab der Engstelle, sonst wie beim Rad
+    {
+      const sF = GF.SE + gi, ssF = [], pf = [];
+      for (let k = 0; k <= N; k++) ssF.push(sF + (GEO.YE - sF) * k / N);
+      ssF.forEach(s => pf.push((profilF(s) - gi) * R0, -s * R0));
+      for (let k = N; k >= 0; k--) pf.push(-(profilF(ssF[k]) - gi) * R0, -ssF[k] * R0);
+      const n = pf.length / 2, fx = [], fy = [];
+      for (let k = 0; k < n; k++) { fx.push(pf[2 * k]); fy.push(pf[2 * k + 1]); }
+      ly.F = { nP: n, polyA: Float64Array.from(pf), polyB: Float64Array.from(pf.map((v, k) => k % 2 ? -v : v)),
+        wp: new Float64Array(2 * n), ox: new Float64Array(2 * n + 8), oy: new Float64Array(2 * n + 8),
+        of: new Uint8Array(2 * n + 8), flaeche: flaecheVon(fx, fy, n) };
+    }
     LY = ly;
     baueGrund();
     LY.S = Math.ceil(2.24 * R0 * dpr) + 2;
-    [glasH, glasV].forEach(c => { c.width = LY.S; c.height = LY.S; });
-    LY.glasWinkel = null;
+    [glasH, glasV, glasHF, glasVF].forEach(c => { c.width = LY.S; c.height = LY.S; });
+    LY.glasWinkel = null; LY.glasKeyF = null;
     return true;
   }
   function glasPfad(R0) {
@@ -923,6 +1101,11 @@ if (typeof module !== 'undefined') module.exports = MODELL;
       g.moveTo(xr - l, y); g.lineTo(xr, y);
     });
     g.strokeStyle = '#7f95ad'; g.lineWidth = Math.max(1.5, 0.008 * R0); g.stroke();
+    if (st.bild === 'feder') {     // Feder: Quelle grau (Bezug), Blau gehoert dem Federweg
+      textLauf(g, [['Höhenunterschied (Quelle)', 0]], Math.min(w - 0.2 * LY.rem, xr + wr + 0.3 * fs), fs, 'right', '#4a5a6a', fs);
+      textLauf(g, [['Strömung (Strom ', 0], ['i', 1], [')', 0]], 0.2 * LY.rem, fs, 'left', '#9e1b1b', fs);
+      return;
+    }
     textLauf(g, [['Höhenunterschied (Spannung ', 0], ['u', 1], [')', 0]], Math.min(w - 0.2 * LY.rem, xr + wr + 0.3 * fs), fs, 'right', BLAU, fs);
     textLauf(g, [['Drehzahl (Strom ', 0], ['i', 1], [')', 0]], 0.2 * LY.rem, fs, 'left', '#9e1b1b', fs);
   }
@@ -992,8 +1175,8 @@ if (typeof module !== 'undefined') module.exports = MODELL;
     return a * (0.75 * Math.sin(k * x - p) + 0.25 * Math.sin(2.3 * k * x + 1.7 * p)) * Math.sin(Math.PI * s);
   }
   // Fuellhoehe per Bisektion ueber die Flaeche; zeichnet das Wasser und gibt den Spiegel (Canvas-y) zurueck
-  function wasser(poly, anteil, ca, sa) {
-    const { cx, cy, nP, wp, ox, oy, of, R0 } = LY;
+  function wasser(poly, anteil, ca, sa, gm) {     // gm: Geometrie der Baeuche (fehlt sie: Rad)
+    const { cx, cy, R0 } = LY, { nP, wp, ox, oy, of } = gm || LY;
     let yMin = Infinity, yMax = -Infinity;
     for (let k = 0; k < nP; k++) {
       const x = poly[2 * k], y = poly[2 * k + 1];
@@ -1003,7 +1186,7 @@ if (typeof module !== 'undefined') module.exports = MODELL;
       if (Y > yMax) yMax = Y;
     }
     if (anteil <= 2e-4) return NaN;
-    const ziel = anteil * LY.flaeche;
+    const ziel = anteil * (gm || LY).flaeche;
     let lo = yMin, hi = yMax;
     for (let it = 0; it < 24; it++) {
       const mid = 0.5 * (lo + hi), m = clipUnter(wp, nP, mid, ox, oy, of);
@@ -1278,16 +1461,415 @@ if (typeof module !== 'undefined') module.exports = MODELL;
   }
   function radBild() { if (st.bild === 'rad') { zeichneRad(); zeichneSchreiber(); zeigeLaufend(); } }
 
-  // ---------- Bedienung der Sanduhr ----------
+  // ======================= Sanduhr mit Scheibe und Federn = Kondensator =======================
+  // Gezeichnet wird im Glas-System (A oben gedacht, y = s Richtung B positiv). Die Scheibe laeuft nur laengs der Achse.
+  const F_SCHWELLE = 0.03;     // unter 3 % von U/R: kein Strahl, kein Pfeil, keine Punkte (damit nichts flimmert)
+  const WASSER_Z = '#67aade', STRAHL = 'rgba(13,60,115,0.82)';
+  const pegelF = [NaN, NaN];
+  const FS = { lauf: 0 };      // Lauf der Stroemungspunkte entlang der Engstellen (0..1, immer stromab)
+  let federInfo = null;        // nur fuer die Pruefung: Lage von Scheibe, Strahl, Pfeil (CSS-Pixel im Canvas)
+
+  function glasPfadF(R0, hals) {
+    const { ZE, ZW, SE, WB0 } = GF, ew = GF.EW[hals], YE = GEO.YE, N = 44, p = new Path2D();
+    const pt = (x, y, erst) => { if (erst) p.moveTo(x * R0, y * R0); else p.lineTo(x * R0, y * R0); };
+    for (let k = 0; k <= N; k++) { const s = YE - (YE - SE) * k / N; pt(profilF(s), -s, k === 0); }   // rechts, Bauch A
+    [[ew, -SE], [ew, -ZE], [ZW, -ZE], [ZW, ZE], [ew, ZE], [ew, SE], [WB0, SE]].forEach(([x, y]) => pt(x, y));
+    for (let k = 0; k <= N; k++) { const s = SE + (YE - SE) * k / N; pt(profilF(s), s); }              // rechts, Bauch B
+    for (let k = 0; k <= N; k++) { const s = YE - (YE - SE) * k / N; pt(-profilF(s), s); }             // links, Bauch B
+    [[-ew, SE], [-ew, ZE], [-ZW, ZE], [-ZW, -ZE], [-ew, -ZE], [-ew, -SE], [-WB0, -SE]].forEach(([x, y]) => pt(x, y));
+    for (let k = 0; k <= N; k++) { const s = SE + (YE - SE) * k / N; pt(-profilF(s), -s); }            // links, Bauch A
+    p.closePath();
+    return p;
+  }
+  // Glas der Feder-Sanduhr in eigene Puffer (wie beim Rad): hinten Innenflaeche, vorn Umriss, Kappen und Skala
+  function baueGlasFeder(z, key) {
+    const { R0, dpr, cx, cy, S } = LY;
+    const bx = Math.floor(cx * dpr - S / 2), by = Math.floor(cy * dpr - S / 2);
+    LY.bx = bx; LY.by = by; LY.glasKeyF = key;
+    if (LY.glasFHals !== z.hals || !LY.glasF) { LY.glasF = glasPfadF(R0, z.hals); LY.glasFHals = z.hals; }
+    const al = (90 - z.winkel) * D2R;
+    let g = glasHF.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S);
+    g.setTransform(dpr, 0, 0, dpr, cx * dpr - bx, cy * dpr - by); g.rotate(al);
+    g.fillStyle = 'rgba(232, 241, 250, 0.96)';
+    g.fill(LY.glasF);
+    g = glasVF.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S);
+    g.setTransform(dpr, 0, 0, dpr, cx * dpr - bx, cy * dpr - by); g.rotate(al);
+    g.lineCap = 'round';
+    [-1, 1].forEach(sg => {           // Lichtkanten in beiden Baeuchen
+      const streifen = (fx, von, bis, breite, farbe) => {
+        g.beginPath();
+        for (let k = 0; k <= 30; k++) {
+          const s = GF.SE + (GEO.YE - GF.SE) * (von + (bis - von) * k / 30);
+          const x = fx * (profilF(s) - 1.6 * GEO.GW) * R0, y = sg * s * R0;
+          if (k) g.lineTo(x, y); else g.moveTo(x, y);
+        }
+        g.lineWidth = breite * R0; g.strokeStyle = farbe; g.stroke();
+      };
+      streifen(-0.8, 0.18, 0.72, 0.032, 'rgba(255,255,255,0.85)');
+      streifen(0.86, 0.38, 0.62, 0.013, 'rgba(255,255,255,0.6)');
+    });
+    g.lineJoin = 'round'; g.lineWidth = GEO.GW * R0; g.strokeStyle = '#5d6d7e'; g.stroke(LY.glasF);
+    const kappe = (sg, fuell, rand) => {
+      const y0 = sg < 0 ? -R0 : GEO.KAPPE0 * R0, hh = (1 - GEO.KAPPE0) * R0;
+      rundRechteck(g, -GEO.KB * R0, y0, 2 * GEO.KB * R0, hh, 0.035 * R0);
+      g.fillStyle = fuell; g.fill(); g.lineWidth = 0.012 * R0; g.strokeStyle = rand; g.stroke();
+    };
+    kappe(-1, BLAU, '#002f5f');
+    kappe(1, '#c3ccd6', '#5d6d7e');
+    // Skala fuer die Spannung an der Feder, aussen laengs des Zylinders: Mitte 0, kraeftige blaue Marken bei
+    // uC = U (so hoch wie die Quelle), feine Striche je halbe Quellenspannung bis zum vollen Federweg. Keine Zahlen.
+    // Der Federweg folgt q mit festem Massstab, die Striche folgen C (weiche Feder: weiter auseinander).
+    const xs = GF.XS * R0, hub = GF.HUB * R0, sk = M.federSkala(z.feder) * hub;
+    g.lineCap = 'butt';
+    g.beginPath(); g.moveTo(xs, -hub - 0.035 * R0); g.lineTo(xs, hub + 0.035 * R0);
+    g.lineWidth = 0.012 * R0; g.strokeStyle = '#7f95ad'; g.stroke();
+    for (let k = -8; k <= 8; k++) {
+      const y = k * sk / 2;
+      if (Math.abs(y) > hub + 0.035 * R0) continue;
+      const voll = Math.abs(k) === 2, mitte = k === 0;
+      g.beginPath(); g.moveTo(xs, y); g.lineTo(xs + (voll ? 0.1 : mitte ? 0.08 : 0.045) * R0, y);
+      g.lineWidth = (voll ? 0.026 : mitte ? 0.018 : 0.011) * R0;
+      g.strokeStyle = voll ? BLAU : mitte ? '#2c3e50' : '#7f95ad';
+      g.stroke();
+    }
+  }
+  // Strahl aus der Engstelle stromab: schmal an der Engstelle, breiter und laenger mit dem Strom.
+  // In Luft (Wasser nur auf Seite A) nur feine, laufende Luftstriche.
+  function fahne(y0, d, w0, w1, len, istWasser) {
+    const R0 = LY.R0, y1 = y0 + d * len, ym = y0 + d * 0.3 * len, yk = y0 + d * 0.78 * len;
+    if (istWasser) {
+      ctx.beginPath();
+      ctx.moveTo(-w0, y0);
+      ctx.bezierCurveTo(-w0, ym, -w1, ym, -w1, yk);
+      ctx.quadraticCurveTo(-w1, y1, 0, y1);
+      ctx.quadraticCurveTo(w1, y1, w1, yk);
+      ctx.bezierCurveTo(w1, ym, w0, ym, w0, y0);
+      ctx.closePath();
+      ctx.fillStyle = STRAHL; ctx.fill();
+    } else {
+      ctx.beginPath();
+      [-0.7, 0, 0.7].forEach(f => { ctx.moveTo(f * w0, y0); ctx.lineTo(f * w1, y0 + d * 0.9 * len); });
+      ctx.setLineDash([0.03 * R0, 0.022 * R0]); ctx.lineDashOffset = -FS.lauf * 0.26 * R0;
+      ctx.strokeStyle = 'rgba(93,109,126,0.8)'; ctx.lineWidth = Math.max(1, 0.008 * R0); ctx.lineCap = 'butt'; ctx.stroke();
+      ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    }
+  }
+  // Schraubenfeder von y0 (Zylinderende) bis y1 (Scheibe); k > 0 gedrueckt, k < 0 gedehnt (Kraft wie uC/U)
+  function federZeichnen(y0, y1, k) {
+    const R0 = LY.R0, n = 6, amp = 0.118 * R0, L = y1 - y0, t = Math.min(1, Math.abs(k));
+    const c0 = [79, 99, 119], c1 = k >= 0 ? [38, 54, 72] : [160, 176, 193];
+    const farbe = 'rgb(' + c0.map((v, j) => Math.round(v + (c1[j] - v) * t)).join(',') + ')';
+    const breit = (0.022 + 0.012 * Math.max(-1, Math.min(1, k))) * R0;
+    const P = j => [(j % 2 ? 1 : -1) * amp, y0 + L * j / (2 * n)];
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();                   // hintere Straenge: duenn und blass
+    for (let j = 1; j < 2 * n; j += 2) { const p = P(j), q = P(j + 1); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); }
+    ctx.globalAlpha = 0.5; ctx.strokeStyle = farbe; ctx.lineWidth = 0.55 * breit; ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.beginPath();                   // vordere Straenge: kraeftig
+    for (let j = 0; j < 2 * n; j += 2) { const p = P(j), q = P(j + 1); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); }
+    ctx.strokeStyle = farbe; ctx.lineWidth = breit; ctx.stroke();
+  }
+  // Wasser im Einsatz, Strahlen, Federn und Scheibe (im Glas-System, auf das Glas beschnitten)
+  function einsatzZeichnen(z, sd, iRel) {
+    const R0 = LY.R0, gi = GEO.GW / 2 * R0, zw = GF.ZW * R0 - gi, zi = GF.ZE * R0 - gi, dd = GF.DD * R0;
+    const ew = GF.EW[z.hals] * R0 - gi, ze = GF.ZE * R0, se = GF.SE * R0;
+    const beid = z.fuellung === 'beidseitig';
+    ctx.fillStyle = WASSER_Z;          // Seite A (Engstelle und Kammer bis zur Scheibe) hat immer Wasser
+    ctx.fillRect(-ew, -se - gi, 2 * ew, se - ze + 2 * gi);
+    ctx.fillRect(-zw, -zi, 2 * zw, sd - dd + zi);
+    if (beid) {
+      ctx.fillRect(-ew, ze - gi, 2 * ew, se - ze + 2 * gi);
+      ctx.fillRect(-zw, sd + dd, 2 * zw, zi - sd - dd);
+    }
+    const a = Math.abs(iRel);
+    if (a >= F_SCHWELLE) {
+      const d = Math.sign(iRel), am = Math.min(a, 2);
+      // in die Kammer stromab (i > 0: Kammer A, Richtung Scheibe) und in den Bauch stromab (i > 0: Bauch B)
+      const kLen = d > 0 ? sd - dd + zi : zi - sd - dd;
+      const lenK = Math.min(0.9 * kLen, (0.08 + 0.12 * am) * R0), w1K = Math.min(0.92 * zw, ew + (0.03 + 0.05 * am) * R0);
+      const lenB = (0.08 + 0.12 * am) * R0, w1B = ew + (0.025 + 0.045 * am) * R0;
+      fahne(d > 0 ? -zi : zi, d, ew, w1K, lenK, d > 0 || beid);
+      fahne(d > 0 ? se : -se, d, ew, w1B, lenB, d < 0 || beid);
+      federInfo.strahl = { richtung: d, staerke: a, breiteKammer: 2 * w1K / R0, laengeKammer: lenK / R0 };
+    }
+    // Federn: Kraft wie die Spannung an der Feder; uC > 0 drueckt die Feder B zusammen und dehnt die Feder A
+    const k = z.uC / M.U_DACH;
+    federZeichnen(-zi, sd - dd, -k);
+    federZeichnen(zi, sd + dd, k);
+    // Scheibe: kraeftiger dunkler Balken quer im Zylinder, weiss abgesetzt gegen die gedrueckte Feder
+    ctx.fillStyle = 'white';
+    ctx.fillRect(-zw, sd - dd - 0.014 * R0, 2 * zw, 2 * dd + 0.028 * R0);
+    ctx.fillStyle = '#111a22';
+    ctx.fillRect(-zw, sd - dd, 2 * zw, 2 * dd);
+  }
+  // Laufende Punkte durch beide Engstellen (nur wo Wasser ist), immer stromab
+  function punkteZeichnen(z, iRel) {
+    if (Math.abs(iRel) < F_SCHWELLE) return;
+    const R0 = LY.R0, ew = (GF.EW[z.hals] - GEO.GW / 2) * R0, d = Math.sign(iRel), N = 7, r = 0.017 * R0;
+    const ze = GF.ZE * R0, se = GF.SE * R0;
+    ctx.beginPath();
+    [-1, 1].forEach(seite => {         // -1: Engstelle A, 1: Engstelle B
+      if (seite > 0 && z.fuellung !== 'beidseitig') return;
+      const yi = seite * (GF.ZE - 0.1) * R0, ya = seite * (GF.SE + 0.06) * R0;
+      const y0 = d * seite > 0 ? yi : ya, y1 = d * seite > 0 ? ya : yi;
+      for (let k = 0; k < N; k++) for (let spur = 0; spur < 2; spur++) {
+        const u = ((k + 0.5 * spur) / N + FS.lauf) % 1, y = y0 + (y1 - y0) * u, ay = Math.abs(y);
+        const aus = ay >= ze && ay <= se ? 0 : Math.min(Math.abs(ay - ze), Math.abs(ay - se));
+        const x = (spur ? 1 : -1) * (Math.max(0, ew - r) * 0.6 + 0.5 * aus);
+        ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 2 * Math.PI);
+      }
+    });
+    ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill();
+    ctx.strokeStyle = '#0d3c73'; ctx.lineWidth = Math.max(1, 0.007 * R0); ctx.stroke();
+  }
+  // Hahn in der Engstelle A: Kugel mit Bohrung und Hebel. Offen: Bohrung und Hebel laengs, zu: quer.
+  function hahnZeichnen(z) {
+    const R0 = LY.R0, yc = GF.HAHN_S * R0, rb = GF.HAHN_R * R0, offen = z.hahn !== 'zu';
+    const bw = Math.max(0.02 * R0, (GF.EW[z.hals] - GEO.GW / 2) * R0);
+    ctx.beginPath(); ctx.arc(0, yc, rb, 0, 2 * Math.PI);
+    ctx.fillStyle = '#dfe6ee'; ctx.fill();
+    ctx.lineWidth = 0.016 * R0; ctx.strokeStyle = DUNKEL; ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.arc(0, yc, rb - 0.008 * R0, 0, 2 * Math.PI); ctx.clip();
+    ctx.fillStyle = WASSER_Z;
+    if (offen) ctx.fillRect(-bw, yc - rb, 2 * bw, 2 * rb); else ctx.fillRect(-rb, yc - bw, 2 * rb, 2 * bw);
+    ctx.restore();
+    ctx.beginPath(); ctx.moveTo(0, yc);
+    if (offen) ctx.lineTo(0, yc - 0.17 * R0); else ctx.lineTo(-0.17 * R0, yc);
+    ctx.lineCap = 'round'; ctx.lineWidth = 0.044 * R0; ctx.strokeStyle = '#1b2631'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, yc, 0.026 * R0, 0, 2 * Math.PI); ctx.fillStyle = '#1b2631'; ctx.fill();
+  }
+  // Blauer Zeiger von der Scheibe auf die Skala, dazu ein blasser Balken an der Skala von der Mitte bis zum Zeiger
+  function zeigerZeichnen(sd) {
+    const R0 = LY.R0, xs = GF.XS * R0, tl = 0.075 * R0, tw = 0.052 * R0;
+    ctx.fillStyle = 'rgba(0,70,140,0.32)';
+    ctx.fillRect(xs - 0.032 * R0, Math.min(0, sd), 0.032 * R0, Math.abs(sd));
+    ctx.beginPath(); ctx.moveTo(0, sd); ctx.lineTo(xs - tl + 1, sd);
+    ctx.lineCap = 'butt'; ctx.lineWidth = 0.032 * R0; ctx.strokeStyle = BLAU; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(xs + 0.006 * R0, sd); ctx.lineTo(xs - tl, sd - tw); ctx.lineTo(xs - tl, sd + tw); ctx.closePath();
+    ctx.fillStyle = BLAU; ctx.fill();
+  }
+  // Roter Pfeil neben der Engstelle A (Seite ohne Skala): Laenge wie der Strom, Spitze in Fliessrichtung
+  function stromPfeil(iRel) {
+    const a = Math.abs(iRel);
+    if (a < F_SCHWELLE) return;
+    const R0 = LY.R0, d = Math.sign(iRel), x = -GF.XP * R0, yc = GF.PFEIL_S * R0;
+    const L = (0.14 + 0.13 * Math.min(a, 2)) * R0, hl = Math.min(0.1 * R0, 0.65 * L), hw = 0.072 * R0, sw = 0.028 * R0;
+    const y0 = yc - d * L / 2, y1 = yc + d * L / 2, yb = y1 - d * hl;
+    ctx.beginPath();
+    ctx.moveTo(x - sw, y0); ctx.lineTo(x - sw, yb); ctx.lineTo(x - hw, yb); ctx.lineTo(x, y1);
+    ctx.lineTo(x + hw, yb); ctx.lineTo(x + sw, yb); ctx.lineTo(x + sw, y0); ctx.closePath();
+    ctx.lineJoin = 'round'; ctx.lineWidth = 0.03 * R0; ctx.strokeStyle = 'white'; ctx.stroke();
+    ctx.fillStyle = ROT; ctx.fill();
+    const m = ctx.getTransform(), dp = LY.dpr, w = (px, py) => [(m.a * px + m.c * py + m.e) / dp, (m.b * px + m.d * py + m.f) / dp];
+    const spitze = w(x, y1), fuss = w(x, y0);
+    federInfo.pfeil = { spitze: spitze, richtung: [spitze[0] - fuss[0], spitze[1] - fuss[1]], laenge: L / R0,
+      ziel: w(0, d * GEO.YE * R0) };
+  }
+  function zeichneFeder() {
+    if (!LY) return;
+    const { dpr, R0, cx, cy, xr, wr } = LY;
+    const z = st.f.z;
+    const th = z.winkel * D2R, al = Math.PI / 2 - th, ca = Math.cos(al), sa = Math.sin(al);
+    const key = z.winkel + '|' + z.feder + '|' + z.hals;
+    if (LY.glasKeyF !== key) baueGlasFeder(z, key);
+    const gedreht = f => { ctx.save(); ctx.translate(cx, cy); ctx.rotate(al); f(); ctx.restore(); };
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(grund, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Hoehe von A (Quelle): grauer Balken im Lineal, gestrichelt mit dem Ende A verbunden
+    const xA = cx + R0 * Math.cos(th), yA = cy - R0 * Math.sin(th);
+    ctx.setLineDash([0.035 * R0, 0.03 * R0]);
+    ctx.beginPath(); ctx.moveTo(xA, yA); ctx.lineTo(xr + wr, yA);
+    ctx.strokeStyle = 'rgba(74,90,106,0.55)'; ctx.lineWidth = Math.max(1.5, 0.01 * R0); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#6b7f94';
+    ctx.fillRect(xr, Math.min(cy, yA), wr, Math.abs(yA - cy));
+    ctx.fillRect(xr - 0.04 * R0, yA - 0.013 * R0, wr + 0.08 * R0, 0.026 * R0);
+    setzeGlas(glasHF);
+    const fu = M.federFuellung(z.q, z.fuellung);
+    pegelF[0] = wasser(LY.F.polyA, fu.a, ca, sa, LY.F);
+    pegelF[1] = wasser(LY.F.polyB, fu.b, ca, sa, LY.F);
+    const iRel = z.i / M.I_FEDER_REF, sd = M.federWeg(z.q) * GF.HUB * R0;
+    federInfo = { strahl: null, pfeil: null };
+    gedreht(() => { ctx.clip(LY.glasF); einsatzZeichnen(z, sd, iRel); });
+    setzeGlas(glasVF);
+    gedreht(() => {
+      hahnZeichnen(z);
+      ctx.save(); ctx.clip(LY.glasF); punkteZeichnen(z, iRel); ctx.restore();
+      zeigerZeichnen(sd);
+      stromPfeil(iRel);
+      const m = ctx.getTransform();
+      federInfo.scheibe = [(m.c * sd + m.e) / dpr, (m.d * sd + m.f) / dpr];
+    });
+    // A und B aufrecht auf den Kappen; bei geschlossenem Hahn gross "zu" daneben
+    const sk = (1 + GEO.KAPPE0) / 2 * R0;
+    ctx.font = 'bold ' + (0.105 * R0).toFixed(1) + 'px Georgia, "Times New Roman", serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'white'; ctx.fillText('A', cx + sk * sa, cy - sk * ca + 0.006 * R0);
+    ctx.fillStyle = DUNKEL; ctx.fillText('B', cx - sk * sa, cy + sk * ca + 0.006 * R0);
+    federInfo.zu = null;
+    if (z.hahn === 'zu') {
+      const x = -0.31 * R0, y = GF.HAHN_S * R0, X = cx + x * ca - y * sa, Y = cy + x * sa + y * ca;
+      ctx.font = 'bold ' + (0.16 * R0).toFixed(1) + 'px Georgia, "Times New Roman", serif';
+      ctx.lineJoin = 'round'; ctx.lineWidth = 0.04 * R0; ctx.strokeStyle = 'white'; ctx.strokeText('zu', X, Y + 0.01 * R0);
+      ctx.fillStyle = '#263238'; ctx.fillText('zu', X, Y + 0.01 * R0);
+      federInfo.zu = [X, Y];
+    }
+  }
+
+  // ---------- Schreiber der Feder: uC blau, i rot gestrichelt, Quelle grau; eigener Ringpuffer ----------
+  const SBF = { kap: 800, t: new Float64Array(800), u: new Float64Array(800), i: new Float64Array(800),
+    q: new Float64Array(800), len: new Float64Array(800), erster: 0, naechster: 0 };
+  const kappeK = v => Math.max(-M.RAND_KAESTCHEN - 0.5, Math.min(M.RAND_KAESTCHEN + 0.5, v));
+  function schreiberLeerenF() { SBF.erster = 0; SBF.naechster = 0; }
+  function schreibeF(t, uC, i, uq) {
+    const k = SBF.naechster % SBF.kap;
+    let len = 0;
+    if (SBF.naechster > SBF.erster) {
+      const p = (SBF.naechster - 1) % SBF.kap;
+      len = SBF.len[p] + Math.hypot((t - SBF.t[p]) * DXS, DY * (kappeK(M.federIKaestchen(i)) - kappeK(M.federIKaestchen(SBF.i[p]))));
+    }
+    SBF.t[k] = t; SBF.u[k] = uC; SBF.i[k] = i; SBF.q[k] = uq; SBF.len[k] = len;
+    SBF.naechster++;
+    if (SBF.naechster - SBF.erster > SBF.kap) SBF.erster++;
+  }
+  function zeichneSchreiberF() {
+    const f = st.f, z = f.z, tN = z.t, RK = M.RAND_KAESTCHEN;
+    const xVon = t => G.x1 - (tN - t) * DXS;
+    let d = '';
+    for (let k = Math.ceil(tN - S_FENSTER); k <= Math.floor(tN); k++) d += 'M' + xVon(k).toFixed(1) + ' ' + G.y0 + 'V' + G.y1;
+    el.sGitterV.setAttribute('d', d);
+    let m = '';
+    for (let k = Math.ceil((tN - S_FENSTER) * 5); k <= Math.floor(tN * 5 + 1e-9); k++) {
+      m += 'M' + xVon(k / 5).toFixed(1) + ' ' + (YC - 4) + 'V' + (YC + 4);
+    }
+    el.sStriche.setAttribute('d', m);
+    let n = 0;
+    for (let k = Math.max(0, Math.ceil((tN - S_FENSTER) / 2) * 2); k <= tN + 1e-9 && n < sTickText.length; k += 2) {
+      const x = xVon(k);
+      if (x < 14 || x > 692) continue;
+      const e = sTickText[n++];
+      e.setAttribute('x', x.toFixed(1));
+      if (e.textContent !== String(k)) e.textContent = k;
+      e.style.display = '';
+    }
+    for (; n < sTickText.length; n++) sTickText[n].style.display = 'none';
+    let a0 = SBF.erster;
+    while (a0 + 1 < SBF.naechster && xVon(SBF.t[(a0 + 1) % SBF.kap]) < G.x0) a0++;
+    let du = '', di = '', dq = '', rand = '', lo = null, lu = null;
+    const yv = v => (YC - DY * kappeK(v)).toFixed(1);
+    // Uebersteuerung: Strom oder Federspannung ueber den Bildrand -> Randmarke in Anthrazit
+    const randAn = (x, uK, iK) => {
+      const oben = uK > RK + 1e-9 || iK > RK + 1e-9, unten = uK < -RK - 1e-9 || iK < -RK - 1e-9;
+      if (oben && lo === null) lo = x;
+      if (!oben && lo !== null) { rand += 'M' + lo + ' ' + G.y0 + 'H' + x; lo = null; }
+      if (unten && lu === null) lu = x;
+      if (!unten && lu !== null) { rand += 'M' + lu + ' ' + G.y1 + 'H' + x; lu = null; }
+    };
+    for (let a = a0; a < SBF.naechster; a++) {
+      const k = a % SBF.kap, x = xVon(SBF.t[k]).toFixed(1), uK = M.federUKaestchen(SBF.u[k]), iK = M.federIKaestchen(SBF.i[k]);
+      du += (du ? 'L' : 'M') + x + ' ' + yv(uK);
+      di += (di ? 'L' : 'M') + x + ' ' + yv(iK);
+      dq += (dq ? 'L' : 'M') + x + ' ' + yv(M.federUKaestchen(SBF.q[k]));
+      randAn(Math.max(G.x0, +x).toFixed(1), uK, iK);
+    }
+    const uKn = M.federUKaestchen(z.uC), iKn = M.federIKaestchen(z.i);
+    du += (du ? 'L' : 'M') + G.x1 + ' ' + yv(uKn);
+    di += (di ? 'L' : 'M') + G.x1 + ' ' + yv(iKn);
+    dq += (dq ? 'L' : 'M') + G.x1 + ' ' + yv(M.federUKaestchen(z.u));
+    randAn(G.x1, uKn, iKn);
+    if (lo !== null) rand += 'M' + lo + ' ' + G.y0 + 'H' + G.x1;
+    if (lu !== null) rand += 'M' + lu + ' ' + G.y1 + 'H' + G.x1;
+    el.sKurveU.setAttribute('d', du);
+    el.sKurveI.setAttribute('d', di);
+    el.sKurveQ.setAttribute('d', dq);
+    el.sRand.setAttribute('d', rand);
+    el.sKurveI.style.strokeDashoffset = a0 < SBF.naechster ? (SBF.len[a0 % SBF.kap] % 22).toFixed(2) : '0';
+    const kl = v => Math.max(-RK, Math.min(RK, v));
+    setAttr(el.sPunktU, { cx: G.x1, cy: (YC - DY * kl(uKn)).toFixed(1) });
+    setAttr(el.sPunktI, { cx: G.x1, cy: (YC - DY * kl(iKn)).toFixed(1) });
+    el.sPunktI.classList.toggle('ueber', Math.abs(iKn) > RK + 1e-9);
+    if (f.moment && !f.laeuft) {
+      el.sBadge.style.display = '';
+      el.sBadge.setAttribute('transform', 'translate(' + G.x1 + ' 0)');
+      el.sBadge.querySelector('text').textContent = f.moment;
+    } else el.sBadge.style.display = 'none';
+  }
+
+  // ---------- Nachhinken der Federspannung hinter dem Strom (Automatik), aus Nulldurchgaengen wie beim Rad ----------
+  const LAGF = { iAuf: null, iAb: null, werte: [] };
+  function lagResetF() { LAGF.iAuf = null; LAGF.iAb = null; LAGF.werte.length = 0; }
+  function lagSchrittF(z, iAlt, uCAlt, f) {
+    const t0 = z.t - M.DT, kreuz = (a, b) => t0 + M.DT * a / (a - b);
+    if (iAlt < 0 && z.i >= 0) LAGF.iAuf = kreuz(iAlt, z.i);
+    else if (iAlt > 0 && z.i <= 0) LAGF.iAb = kreuz(iAlt, z.i);
+    let ti = null, tu = null;
+    if (uCAlt < 0 && z.uC >= 0) { ti = LAGF.iAuf; tu = kreuz(uCAlt, z.uC); }
+    else if (uCAlt > 0 && z.uC <= 0) { ti = LAGF.iAb; tu = kreuz(uCAlt, z.uC); }
+    if (ti !== null && tu !== null) {
+      LAGF.werte.push((((tu - ti) * f * 360) % 360 + 360) % 360);
+      if (LAGF.werte.length > 3) LAGF.werte.shift();
+    }
+  }
+  function lagTextF() {
+    const w = LAGF.werte, n = w.length;
+    if (n >= 2 && Math.abs(w[n - 1] - w[n - 2]) < 1.5) return Math.round((w[n - 1] + w[n - 2]) / 2) + '°';
+    return '–';
+  }
+
+  // ---------- Zeitschritte der Feder ----------
+  function jeSchrittF(z, qAlt, iAlt, uCAlt) {
+    const f = st.f;
+    if (z.n % SCHREIB_N === 0) schreibeF(z.t, z.uC, z.i, z.u);
+    if (f.auto) lagSchrittF(z, iAlt, uCAlt, f.auto.f);
+    if (f.ziel && federMomenteFrei() && M.federMomentErreicht(f.ziel, qAlt, z.q, iAlt, z.i)) {
+      f.moment = f.ziel; f.ziel = null; f.laeuft = false;
+      return true;
+    }
+    return false;
+  }
+  function zeigeLaufendF() {
+    const f = st.f, lag = f.auto && f.z.fuellung === 'beidseitig' ? 'Feder hinkt dem Strom nach: ' + lagTextF() : '';
+    if (lag !== anzeigeLag) { el.hinktGrad.textContent = lag; anzeigeLag = lag; }
+  }
+  function federTakt(dt) {
+    const f = st.f, z = f.z;
+    if (dt > 0) {
+      const t0 = z.t, w0 = z.winkel, w1 = f.wHand, span = z.tZiel + dt - t0;
+      let wb;
+      if (f.auto) { const a = f.auto; wb = t => M.automatikWinkel(a, t); }
+      else if (f.bew) { const b = f.bew; wb = t => M.bewegungWinkel(b, t); }
+      else wb = t => w0 + (w1 - w0) * Math.max(0, Math.min(1, (t - t0) / span));
+      M.federVoran(z, dt, wb, jeSchrittF);
+      if (f.bew && z.t >= f.bew.t0 + f.bew.dauer) { f.wHand = f.bew.nach; f.bew = null; }
+      if (f.auto || f.bew) f.wHand = z.winkel;
+      const dreh = Math.abs(z.winkel - f.wAnz) / dt, iRel = z.i / M.I_FEDER_REF;
+      f.wAnz = z.winkel;
+      const zielA = Math.min(1, dreh / 150 + 0.5 * Math.min(1, Math.abs(iRel)));
+      WELLE.anregung += (zielA - WELLE.anregung) * Math.min(1, dt / (zielA > WELLE.anregung ? 0.12 : 1.6));
+      WELLE.phase += 4.5 * dt;
+      FS.lauf = (FS.lauf + 1.4 * Math.min(2, Math.abs(iRel)) * dt) % 1;
+      if (!f.laeuft) { zeigeBedienung(); zeigeTexte(); }
+    }
+    zeichneFeder(); zeichneSchreiberF(); zeigeLaufendF();
+  }
+  function federBild() { if (st.bild === 'feder') { zeichneFeder(); zeichneSchreiberF(); zeigeLaufendF(); } }
+  function sanduhrBild() { if (st.bild === 'rad') radBild(); else federBild(); }
+
+  // ---------- Bedienung der Sanduhr (Rad und Feder) ----------
   function handAktion(f) {
     return () => {
-      if (st.bild !== 'rad') return;
-      f(st.r);
-      zeigeBedienung(); zeigeTexte(); radBild();
+      if (!sanduhr()) return;
+      f(sw());
+      zeigeBedienung(); zeigeTexte(); sanduhrBild();
     };
   }
+  function lagResetAktuell() { if (st.bild === 'feder') lagResetF(); else lagReset(); }
   function handAnfang(r) {    // jede Hand-Aktion beendet Automatik, Pause und Momentsuche
-    r.auto = null; r.ziel = null; r.moment = null; r.laeuft = true; lagReset();
+    r.auto = null; r.ziel = null; r.moment = null; r.laeuft = true; lagResetAktuell();
   }
   const senkrechtStellen = handAktion(r => {
     handAnfang(r);
@@ -1300,19 +1882,39 @@ if (typeof module !== 'undefined') module.exports = MODELL;
     r.bew = M.bewegung(r.z.winkel, r.z.winkel + 180, r.z.t, M.WENDEN_S);
   });
   const radNeuStart = handAktion(r => {
+    if (st.bild === 'feder') {      // Feder: Stellungen von Hals, Wasser und Hahn bleiben
+      const z = r.z;
+      st.f = federZustandNeu(r.stufe, r.groesse, z.hals, z.fuellung, z.hahn);
+      schreiberLeerenF(); lagResetF(); FS.lauf = 0; WELLE.anregung = 0;
+      return;
+    }
     st.r = radZustandNeu(r.stufe, r.groesse);
     schreiberLeeren(); lagReset(); teilchenLeeren(); WELLE.anregung = 0;
   });
   const automatikUmschalten = handAktion(r => {
     const z = r.z;
     if (r.auto) { r.auto = null; r.ziel = null; r.moment = null; r.wHand = z.winkel; }
-    else { r.auto = M.automatik(z.winkel, z.t, freqR()); r.bew = null; r.laeuft = true; r.moment = null; r.ziel = null; }
-    lagReset();
+    else { r.auto = M.automatik(z.winkel, z.t, freqS()); r.bew = null; r.laeuft = true; r.moment = null; r.ziel = null; }
+    lagResetAktuell();
   });
   el.senkrecht.addEventListener('click', senkrechtStellen);
   el.wenden.addEventListener('click', wenden);
   el.neu.addEventListener('click', radNeuStart);
   el.autoTaste.addEventListener('click', automatikUmschalten);
+
+  // Feder: Hahn, Wasser auf einer oder beiden Seiten, Hals. Die Zeit laeuft weiter; eine Momentsuche, die so
+  // nicht mehr ankommen kann (Hahn zu, Wasser nur auf einer Seite), endet.
+  function federStellung(f) {
+    if (st.bild !== 'feder') return;
+    f(st.f.z);
+    M.federAktualisieren(st.f.z);
+    if (!federMomenteFrei()) { st.f.ziel = null; if (st.f.laeuft) st.f.moment = null; }
+    lagResetF();
+    zeigeBedienung(); zeigeTexte(); federBild();
+  }
+  el.hahnTaste.addEventListener('click', () => federStellung(z => { z.hahn = z.hahn === 'zu' ? 'auf' : 'zu'; }));
+  el.fuellWahl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => federStellung(z => { z.fuellung = b.dataset.f; })));
+  el.hals.addEventListener('input', () => federStellung(z => { z.hals = parseInt(el.hals.value, 10); }));
 
   // Greifen und Drehen: Winkel um die Mitte der Sanduhr, fortlaufend mitgezaehlt
   let griff = null;
@@ -1324,21 +1926,21 @@ if (typeof module !== 'undefined') module.exports = MODELL;
   }
   cv.addEventListener('contextmenu', e => e.preventDefault());   // langer Druck auf Touch: kein Menue
   cv.addEventListener('pointerdown', ev => {
-    if (st.bild !== 'rad' || (griff && griff.id !== ev.pointerId)) return;
+    if (!sanduhr() || (griff && griff.id !== ev.pointerId)) return;
     ev.preventDefault();
     try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* ohne Capture geht es auch */ }
-    const r = st.r;
+    const r = sw();
     handAnfang(r); r.bew = null; r.wHand = r.z.winkel;
     griff = { id: ev.pointerId, phi: zeigerWinkel(ev) };
     cv.classList.add('greift');
-    zeigeBedienung(); zeigeTexte(); radBild();
+    zeigeBedienung(); zeigeTexte(); sanduhrBild();
   });
   cv.addEventListener('pointermove', ev => {
     if (!griff || ev.pointerId !== griff.id) return;
     ev.preventDefault();
     const phi = zeigerWinkel(ev);
     if (phi === null) { griff.phi = null; return; }
-    if (griff.phi !== null) st.r.wHand += ((phi - griff.phi) % 360 + 540) % 360 - 180;
+    if (griff.phi !== null) sw().wHand += ((phi - griff.phi) % 360 + 540) % 360 - 180;
     griff.phi = phi;
   });
   const loslassen = ev => {
@@ -1364,27 +1966,34 @@ if (typeof module !== 'undefined') module.exports = MODELL;
       const lt = 'Leertaste: ' + (w.laeuft ? 'Pause' : 'weiter');
       el.momentZeile.textContent = bild === 'membran'
         ? 'Tasten 1 bis 4 oder Bild ab/auf: an einem der vier Momente anhalten · ' + lt
-        : st.r.ziel ? 'Läuft bis Moment ' + st.r.ziel + ' …'
-        : st.r.auto ? 'Tasten 1 bis 4 oder Bild ab/auf: am nächsten der vier Momente anhalten · ' + lt
+        : w.ziel ? 'Läuft bis Moment ' + w.ziel + ' …'
+        : w.auto && bild === 'feder' && !federMomenteFrei()
+          ? (w.z.hahn === 'zu' ? 'Hahn zu: die Scheibe bleibt stehen · Momente 1 bis 4 nur mit offenem Hahn · '
+            : 'Momente 1 bis 4 nur mit Wasser auf beiden Seiten · ') + lt
+        : w.auto ? 'Tasten 1 bis 4 oder Bild ab/auf: am nächsten der vier Momente anhalten · ' + lt
         : 'Sanduhr mit Finger oder Maus drehen · Momente 1 bis 4 nur in der Automatik · ' + lt;
     }
     el.kernsatz.innerHTML = '<b>' + M.KERNSATZ[bild][0] + '</b> ' + M.KERNSATZ[bild][1];
     el.hinkt.textContent = M.HINKT[bild];
     momentTasten.forEach(b => b.classList.toggle('an', (!w.laeuft && w.moment === +b.dataset.m) ||
-      (bild === 'rad' && st.r.ziel === +b.dataset.m)));
+      (bild !== 'membran' && w.ziel === +b.dataset.m)));
   }
   function zeigeBedienung() {
-    const bild = st.bild, rad = bild === 'rad', w = welt(), f = freq();
+    const bild = st.bild, sand = bild !== 'membran', feder = bild === 'feder', w = welt(), f = freq();
     el.bildTitel.innerHTML = TITEL[bild];
     el.sub.innerHTML = SUB[bild];
-    document.body.classList.toggle('radmodus', rad);
-    el.wasser.style.display = rad ? 'none' : '';
-    el.sanduhr.style.display = rad ? '' : 'none';
-    el.handZeile.hidden = !rad;
-    el.oszi.style.display = rad ? 'none' : '';
-    el.schreiber.style.display = rad ? '' : 'none';
+    document.body.classList.toggle('radmodus', sand);
+    el.wasser.style.display = sand ? 'none' : '';
+    el.sanduhr.style.display = sand ? '' : 'none';
+    if (sand) el.sanduhr.setAttribute('aria-label', CANVAS_TEXT[bild]);
+    el.handZeile.hidden = !sand;
+    el.oszi.style.display = sand ? 'none' : '';
+    el.schreiber.style.display = sand ? '' : 'none';
     el.legU.textContent = LEGENDE[bild][0];
+    el.legUz.innerHTML = LEGENDE_U[bild];
     el.legI.textContent = LEGENDE[bild][1];
+    if (feder && !el.legQ.isConnected) legende.appendChild(el.legQ);
+    if (!feder) el.legQ.remove();
     el.bildWahl.querySelectorAll('button').forEach(b => {
       b.classList.toggle('an', b.dataset.b === bild);
       b.setAttribute('aria-pressed', b.dataset.b === bild ? 'true' : 'false');
@@ -1392,16 +2001,16 @@ if (typeof module !== 'undefined') module.exports = MODELL;
     el.freq.value = w.stufe;
     el.fOut.textContent = fText(f);
     el.freq.setAttribute('aria-valuetext', fText(f));
-    el.freqName.hidden = rad;
-    el.autoTaste.hidden = !rad;
-    if (rad) {
+    el.freqName.hidden = sand;
+    el.autoTaste.hidden = !sand;
+    if (sand) {
       el.freq.setAttribute('aria-label', 'Frequenz der Automatik');
-      el.autoTaste.classList.toggle('an', !!st.r.auto);
-      el.autoTaste.setAttribute('aria-pressed', st.r.auto ? 'true' : 'false');
+      el.autoTaste.classList.toggle('an', !!w.auto);
+      el.autoTaste.setAttribute('aria-pressed', w.auto ? 'true' : 'false');
       el.zeitInfo.textContent = 'Zeit in s · 1 s je Kästchen · neuester Wert rechts, keine Zeitlupe';
     } else el.freq.removeAttribute('aria-label');
     const gl = M.GROESSEN[bild];
-    el.gName.textContent = rad ? 'Rad' : 'Membran';
+    el.gName.textContent = BAUTEIL[bild];
     el.gLinks.textContent = gl[0].name;
     el.gRechts.textContent = gl[2].name;
     el.groesse.value = w.groesse;
@@ -1410,15 +2019,36 @@ if (typeof module !== 'undefined') module.exports = MODELL;
       ? '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="1" width="4.5" height="14"/><rect x="9.5" y="1" width="4.5" height="14"/></svg>Pause'
       : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1 L15 8 L3 15 Z"/></svg>Weiter';
     el.pause.setAttribute('aria-pressed', w.laeuft ? 'false' : 'true');
-    const nurAuto = rad && !st.r.auto;
-    momentTasten.forEach(b => { b.disabled = nurAuto; });
-    el.nurAuto.hidden = !nurAuto;
-    el.hinktGrad.hidden = !(rad && st.r.auto);
+    // Momente: beim Rad nur in der Automatik; bei der Feder ausserdem nur beidseitig und mit offenem Hahn
+    const gesperrt = sand && (!w.auto || (feder && !federMomenteFrei()));
+    momentTasten.forEach(b => { b.disabled = gesperrt; });
+    el.nurAuto.hidden = !gesperrt;
+    el.nurAuto.textContent = !feder || !w.auto ? 'nur in der Automatik'
+      : w.z.fuellung !== 'beidseitig' ? 'nur mit Wasser auf beiden Seiten' : 'nur mit offenem Hahn';
+    el.hinktGrad.hidden = !(sand && w.auto && !(feder && w.z.fuellung !== 'beidseitig'));
+    // Feder: Hahn, Wasser, Hals
+    el.hahnTaste.hidden = !feder;
+    el.federZeile.hidden = !feder;
+    if (feder) {
+      const z = st.f.z, zu = z.hahn === 'zu';
+      el.hahnTaste.textContent = zu ? 'Hahn auf' : 'Hahn zu';     // die Taste sagt, was sie tun wird
+      el.hahnTaste.setAttribute('aria-pressed', zu ? 'true' : 'false');
+      el.fuellWahl.querySelectorAll('button').forEach(b => {
+        b.classList.toggle('an', b.dataset.f === z.fuellung);
+        b.setAttribute('aria-pressed', b.dataset.f === z.fuellung ? 'true' : 'false');
+      });
+      el.hals.value = z.hals;
+      el.hals.setAttribute('aria-valuetext', M.HAELSE[z.hals].name);
+    } else {                      // Reste der Feder aus dem gemeinsamen Schreiber nehmen
+      el.sKurveQ.setAttribute('d', '');
+      el.sRand.setAttribute('d', '');
+      el.sPunktI.classList.remove('ueber');
+    }
   }
   function allesNeu() {
     zeigeBedienung();
     if (st.bild === 'membran') { zeichneKurven(); zeigeTexte(); render(); }
-    else { zeigeTexte(); baueLayout(); anzeigeLeer = anzeigeLag = null; radBild(); }
+    else { zeigeTexte(); baueLayout(); anzeigeLeer = anzeigeLag = null; sanduhrBild(); }
   }
 
   // Gehaltener Moment bleibt beim Umstellen erhalten: naechstgelegenes Vorkommen (Membran)
@@ -1439,7 +2069,7 @@ if (typeof module !== 'undefined') module.exports = MODELL;
     const w = welt();
     if (w.laeuft) { w.laeuft = false; }
     else { w.laeuft = true; w.moment = null; }
-    if (st.bild === 'rad') { st.r.ziel = null; zeigeBedienung(); zeigeTexte(); radBild(); }
+    if (sanduhr()) { w.ziel = null; zeigeBedienung(); zeigeTexte(); sanduhrBild(); }
     else { zeigeBedienung(); zeigeTexte(); render(); }
   }
   function springe(n, zurueck) {
@@ -1447,39 +2077,40 @@ if (typeof module !== 'undefined') module.exports = MODELL;
     st.m.t = zurueck ? M.momentZeitZurueck('membran', n, freqM(), st.m.t) : M.momentZeit('membran', n, freqM(), st.m.t);
     zeigeBedienung(); zeigeTexte(); render();
   }
-  // Rad: in der Automatik bis zum naechsten passenden Moment weiterlaufen und dort anhalten
+  // Rad und Feder: in der Automatik bis zum naechsten passenden Moment weiterlaufen und dort anhalten
   function radMoment(n) {
-    const r = st.r;
-    if (!r.auto) return;
+    const r = sw();
+    if (!r.auto || (st.bild === 'feder' && !federMomenteFrei())) return;
     r.ziel = n; r.moment = null; r.laeuft = true;
-    zeigeBedienung(); zeigeTexte(); radBild();
+    zeigeBedienung(); zeigeTexte(); sanduhrBild();
   }
   function momentTaste(n) { if (st.bild === 'membran') springe(n); else radMoment(n); }
   // Praesentations-Fernbedienung: Bild ab = naechster Moment (1-2-3-4-1), Bild auf = voriger
   function weiterMoment() {
     if (st.bild === 'membran') { springe(st.m.moment && !st.m.laeuft ? st.m.moment % 4 + 1 : 1); return; }
-    const r = st.r, basis = r.ziel || (!r.laeuft && r.moment) || 0;
+    const r = sw(), basis = r.ziel || (!r.laeuft && r.moment) || 0;
     radMoment(basis ? basis % 4 + 1 : 1);
   }
   function zurueckMoment() {
     if (st.bild === 'membran') { springe(st.m.moment && !st.m.laeuft ? (st.m.moment + 2) % 4 + 1 : 4, true); return; }
-    const r = st.r, basis = r.ziel || (!r.laeuft && r.moment) || 0;
-    radMoment(basis ? (basis + 2) % 4 + 1 : 4);   // das Rad laeuft nur vorwaerts: naechstes Vorkommen
+    const r = sw(), basis = r.ziel || (!r.laeuft && r.moment) || 0;
+    radMoment(basis ? (basis + 2) % 4 + 1 : 4);   // Rad und Feder laufen nur vorwaerts: naechstes Vorkommen
   }
   el.bildWahl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => setzeBild(b.dataset.b)));
   el.freq.addEventListener('input', () => {
     const v = parseInt(el.freq.value, 10);
     if (st.bild === 'membran') { st.m.stufe = v; momentNachfuehren(); allesNeu(); return; }
-    const r = st.r;
+    const r = sw();
     r.stufe = v;
-    if (r.auto) { r.auto = M.automatik(r.z.winkel, r.z.t, freqR()); lagReset(); }
-    zeigeBedienung(); zeigeTexte(); radBild();
+    if (r.auto) { r.auto = M.automatik(r.z.winkel, r.z.t, freqS()); lagResetAktuell(); }
+    zeigeBedienung(); zeigeTexte(); sanduhrBild();
   });
   el.groesse.addEventListener('input', () => {
     const v = parseInt(el.groesse.value, 10);
     if (st.bild === 'membran') { st.m.groesse = v; allesNeu(); return; }
-    st.r.groesse = v; st.r.z.groesse = v; lagReset();
-    zeigeBedienung(); radBild();
+    if (st.bild === 'feder') { st.f.groesse = v; st.f.z.feder = v; M.federAktualisieren(st.f.z); lagResetF(); }
+    else { st.r.groesse = v; st.r.z.groesse = v; lagReset(); }
+    zeigeBedienung(); sanduhrBild();
   });
   el.pause.addEventListener('click', pauseUmschalten);
   momentTasten.forEach(b => b.addEventListener('click', () => momentTaste(+b.dataset.m)));
@@ -1503,13 +2134,14 @@ if (typeof module !== 'undefined') module.exports = MODELL;
   document.addEventListener('keyup', ev => { if (ev.key === ' ' || ev.code === 'Space') ev.preventDefault(); });
 
   // ---------- Startzustand aus der Adresse ----------
-  // ?bild=membran|rad&stufe=..&groesse=..&moment=1..4 ; Rad zusaetzlich auto=1 (Automatik an)
-  // stufe: 1..4 (von links) oder die Frequenz in Hz; groesse: Name (weich, leicht, ...) oder 1..3
+  // ?bild=membran|rad|feder&stufe=..&groesse=..&moment=1..4 ; Rad und Feder zusaetzlich auto=1 (Automatik an)
+  // stufe: 1..4 (von links) oder die Frequenz in Hz; groesse: Name (weich, leicht, hart, ...) oder 1..3
+  // Feder zusaetzlich: hals=eng|mittel|weit (oder 1..3), fuellung=einseitig|beidseitig, hahn=zu|auf
   function ausAdresse() {
     let q;
     try { q = new URLSearchParams(location.search); } catch (e) { return; }
     const b = (q.get('bild') || '').toLowerCase();
-    if (b === 'membran' || b === 'rad') st.bild = b;
+    if (b === 'membran' || b === 'rad' || b === 'feder') st.bild = b;
     const w = welt();
     const s = q.get('stufe');
     if (s !== null) {
@@ -1523,6 +2155,17 @@ if (typeof module !== 'undefined') module.exports = MODELL;
       if (namen.indexOf(g.toLowerCase()) >= 0) w.groesse = namen.indexOf(g.toLowerCase());
       else if (n >= 1 && n <= 3) w.groesse = n - 1;
       if (st.bild === 'rad') st.r.z.groesse = w.groesse;
+      if (st.bild === 'feder') st.f.z.feder = w.groesse;
+    }
+    if (st.bild === 'feder') {
+      const z = st.f.z, h = (q.get('hals') || '').toLowerCase(), hn = parseInt(h, 10);
+      const hi = M.HAELSE.map(x => x.name).indexOf(h);
+      if (hi >= 0) z.hals = hi; else if (hn >= 1 && hn <= 3) z.hals = hn - 1;
+      const fu = (q.get('fuellung') || '').toLowerCase();
+      if (fu === 'einseitig' || fu === 'beidseitig') z.fuellung = fu;
+      const ha = (q.get('hahn') || '').toLowerCase();
+      if (ha === 'zu' || ha === 'auf') z.hahn = ha;
+      M.federAktualisieren(z);
     }
     const m = parseInt(q.get('moment'), 10);
     if (st.bild === 'membran') {
@@ -1531,12 +2174,12 @@ if (typeof module !== 'undefined') module.exports = MODELL;
         st.m.t = M.momentZeit('membran', m, freqM(), 0);
       }
     } else {
-      if (q.get('auto') === '1' || (m >= 1 && m <= 4)) st.r.auto = M.automatik(0, 0, freqR());
-      if (m >= 1 && m <= 4) st.r.ziel = m;
+      if (q.get('auto') === '1' || (m >= 1 && m <= 4)) w.auto = M.automatik(0, 0, freqS());
+      if (m >= 1 && m <= 4 && (st.bild === 'rad' || federMomenteFrei())) w.ziel = m;
     }
   }
 
-  // ---------- Takt: Zeitlupe (Membran) bzw. Echtzeit in festen Rechenschritten (Rad) ----------
+  // ---------- Takt: Zeitlupe (Membran) bzw. Echtzeit in festen Rechenschritten (Rad, Feder) ----------
   let letzte = null;
   function takt(ts) {
     const w = welt();
@@ -1548,7 +2191,7 @@ if (typeof module !== 'undefined') module.exports = MODELL;
         render();
       } else {
         letzte = ts;
-        radTakt(dt);
+        if (st.bild === 'rad') radTakt(dt); else federTakt(dt);
       }
     } else letzte = null;
     requestAnimationFrame(takt);
@@ -1556,12 +2199,22 @@ if (typeof module !== 'undefined') module.exports = MODELL;
 
   // Groesse der Flaeche: Canvas scharf neu anlegen
   if (typeof ResizeObserver !== 'undefined') {
-    new ResizeObserver(() => { if (st.bild === 'rad' && baueLayout()) radBild(); }).observe(el.wasserFl);
+    new ResizeObserver(() => { if (sanduhr() && baueLayout()) sanduhrBild(); }).observe(el.wasserFl);
   }
-  window.addEventListener('resize', () => { if (st.bild === 'rad' && baueLayout()) radBild(); });
+  window.addEventListener('resize', () => { if (sanduhr() && baueLayout()) sanduhrBild(); });
 
   // Lesezugriff fuer die Pruefskripte (aendert nichts)
   window.sanduhrZustand = () => {
+    if (st.bild === 'feder') {
+      const f = st.f, z = f.z;
+      return { bild: 'feder', t: z.t, winkel: z.winkel, u: z.u, i: z.i, q: z.q, uC: z.uC,
+        hahn: z.hahn, fuellung: z.fuellung, feder: M.GROESSEN.feder[z.feder].name, hals: M.HAELSE[z.hals].name,
+        laeuft: f.laeuft, auto: f.auto ? f.auto.f : null, bew: !!f.bew, moment: f.moment, ziel: f.ziel, lag: lagTextF(),
+        cx: LY && LY.cx, cy: LY && LY.cy, R0: LY && LY.R0, pegelA: pegelF[0], pegelB: pegelF[1],
+        weg: M.federWeg(z.q), scheibe: federInfo && federInfo.scheibe, strahl: federInfo && federInfo.strahl,
+        pfeil: federInfo && federInfo.pfeil, zuText: federInfo && federInfo.zu,
+        kappeA: LY && [LY.cx + Math.sin((90 - z.winkel) * D2R) * 0.93 * LY.R0, LY.cy - Math.cos((90 - z.winkel) * D2R) * 0.93 * LY.R0] };
+    }
     const r = st.r, z = r.z;
     return { bild: st.bild, t: z.t, winkel: z.winkel, u: z.u, i: z.i, menge: z.menge, drehung: z.drehung,
       leer: z.leer, laeuft: r.laeuft, auto: r.auto ? r.auto.f : null, bew: !!r.bew, moment: r.moment, ziel: r.ziel,
