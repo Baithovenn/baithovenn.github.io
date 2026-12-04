@@ -6,6 +6,7 @@
       "scheibe": "in der Mitte",
       "federn": "beide Federn entspannt",
       "stroemung": "es strömt nichts (kein Strahl, kein Pfeil)",
+      "hoehenlineal": "kein grauer Balken (Quelle drückt nicht)",
       "hahn": "offen (Griff längs)",
       "wasser": "auf beiden Seiten",
       "feder": "mittel",
@@ -21,13 +22,14 @@
         "t": 0.98
       },
       "kurven": "Alle Kurven liegen auf der Mittellinie.",
-      "schreiber": "blau durchgezogen = Federweg (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
+      "schreiber": "blau durchgezogen = Federspannung (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
     },
     "1920_02_senkrecht_0,3s.png": {
       "lage": "senkrecht, A oben",
       "scheibe": "Richtung B, 17 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt, Feder A gedehnt; Federspannung 35 % der größten Quellenspannung (Zeiger vor der blauen Endmarke)",
-      "stroemung": "es strömt von A nach B, Stärke 0.65 · U/R (Hals mittel) – mittel",
+      "federn": "Feder B zusammengedrückt (dunkel, dick), Feder A gedehnt (hell, dünn); Federspannung 35 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "stroemung": "es strömt von A nach B, Stärke 0.65 · U/R (Pfeil 0.16 R0 lang) – mittel",
+      "hoehenlineal": "grauer Balken nach oben, 100 % der Lineallänge",
       "hahn": "offen (Griff längs)",
       "wasser": "auf beiden Seiten",
       "feder": "mittel",
@@ -42,14 +44,15 @@
         "weg": 0.174,
         "t": 0.88
       },
-      "kurven": "Rot (Strom) ist sofort hoch gesprungen und fällt schon; Blau (Federweg) steigt erst langsam an. Rot kommt zuerst.",
-      "schreiber": "blau durchgezogen = Federweg (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
+      "kurven": "Rot (Strom) ist sofort hoch gesprungen und fällt schon; Blau (Federspannung) steigt erst langsam an. Rot kommt zuerst.",
+      "schreiber": "blau durchgezogen = Federspannung (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
     },
     "1920_03_senkrecht_nach_tau.png": {
       "lage": "senkrecht, A oben",
       "scheibe": "Richtung B, 35 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt, Feder A gedehnt; Federspannung 71 % der größten Quellenspannung (Zeiger vor der blauen Endmarke)",
-      "stroemung": "es strömt von A nach B, Stärke 0.29 · U/R (Hals mittel) – schwach",
+      "federn": "Feder B zusammengedrückt (dunkel, dick), Feder A gedehnt (hell, dünn); Federspannung 71 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "stroemung": "es strömt von A nach B, Stärke 0.29 · U/R (Pfeil 0.07 R0 lang) – schwach",
+      "hoehenlineal": "grauer Balken nach oben, 100 % der Lineallänge",
       "hahn": "offen (Griff längs)",
       "wasser": "auf beiden Seiten",
       "feder": "mittel",
@@ -65,13 +68,14 @@
         "t": 2.08
       },
       "kurven": "Rot fällt ab (gut ein Drittel des Anfangswerts), Blau hat knapp zwei Drittel der grauen Linie erreicht.",
-      "schreiber": "blau durchgezogen = Federweg (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
+      "schreiber": "blau durchgezogen = Federspannung (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
     },
     "1920_04_senkrecht_8s.png": {
       "lage": "senkrecht, A oben",
       "scheibe": "Richtung B, 50 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt, Feder A gedehnt; Federspannung 100 % der größten Quellenspannung (Zeiger auf der blauen Endmarke)",
+      "federn": "Feder B zusammengedrückt (dunkel, dick), Feder A gedehnt (hell, dünn); Federspannung 100 % der größten Quellenspannung (Zeiger und blauer Balken bis zur blauen Endmarke, Richtung B)",
       "stroemung": "es strömt nichts (kein Strahl, kein Pfeil)",
+      "hoehenlineal": "grauer Balken nach oben, 100 % der Lineallänge",
       "hahn": "offen (Griff längs)",
       "wasser": "auf beiden Seiten",
       "feder": "mittel",
@@ -87,13 +91,14 @@
         "t": 8.58
       },
       "kurven": "Rot ist auf null abgeklungen, Blau liegt auf der grauen Linie (Feder so stark gespannt wie die Quelle drückt).",
-      "schreiber": "blau durchgezogen = Federweg (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
+      "schreiber": "blau durchgezogen = Federspannung (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
     },
     "1920_05_hahn_zu_gedreht.png": {
       "lage": "senkrecht, B oben",
       "scheibe": "Richtung B, 35 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt, Feder A gedehnt; Federspannung 71 % der größten Quellenspannung (Zeiger vor der blauen Endmarke)",
+      "federn": "Feder B zusammengedrückt (dunkel, dick), Feder A gedehnt (hell, dünn); Federspannung 71 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
       "stroemung": "es strömt nichts (kein Strahl, kein Pfeil)",
+      "hoehenlineal": "grauer Balken nach unten, 100 % der Lineallänge",
       "hahn": "zu (Griff quer, „zu“ daneben)",
       "wasser": "auf beiden Seiten",
       "feder": "mittel",
@@ -109,13 +114,14 @@
         "t": 3.68
       },
       "kurven": "Grau ist beim Wenden auf den unteren Scheitel gesprungen; Blau bleibt waagerecht auf seinem Wert, Rot ist null, seit der Hahn zu ist.",
-      "schreiber": "blau durchgezogen = Federweg (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
+      "schreiber": "blau durchgezogen = Federspannung (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
     },
     "1920_06_einseitig_nach_dem_zurueckdrehen.png": {
       "lage": "senkrecht, B oben",
       "scheibe": "Richtung B, 26 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt, Feder A gedehnt; Federspannung 51 % der größten Quellenspannung (Zeiger vor der blauen Endmarke)",
-      "stroemung": "es strömt von B nach A, Stärke 0.51 · U/R (Hals mittel) – mittel",
+      "federn": "Feder B zusammengedrückt (dunkel, dick), Feder A gedehnt (hell, dünn); Federspannung 51 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "stroemung": "es strömt von B nach A, Stärke 0.51 · U/R (Pfeil 0.13 R0 lang) – mittel",
+      "hoehenlineal": "kein grauer Balken (Quelle drückt nicht)",
       "hahn": "offen (Griff längs)",
       "wasser": "nur auf Seite A, Bauch B und B-Seite des Zylinders nur Luft",
       "feder": "mittel",
@@ -130,14 +136,15 @@
         "weg": 0.256,
         "t": 9.88
       },
-      "kurven": "Grau ist auf null gefallen (B oben drückt nichts); Rot ist nach unten gesprungen (Rückfluss von B nach A) und klingt ab; Blau fällt gegen null.",
-      "schreiber": "blau durchgezogen = Federweg (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
+      "kurven": "Grau ist auf null gefallen (B oben drückt nichts, auch das Höhenlineal zeigt keinen Balken); Rot ist nach unten gesprungen (Rückfluss von B nach A) und klingt ab; Blau fällt gegen null.",
+      "schreiber": "blau durchgezogen = Federspannung (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
     },
     "1920_07_beidseitig_mitten_im_wenden.png": {
       "lage": "waagerecht, A links",
       "scheibe": "Richtung B, 47 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt, Feder A gedehnt; Federspannung 93 % der größten Quellenspannung (Zeiger vor der blauen Endmarke)",
-      "stroemung": "es strömt von B nach A, Stärke 0.93 · U/R (Hals mittel) – mittel",
+      "federn": "Feder B zusammengedrückt (dunkel, dick), Feder A gedehnt (hell, dünn); Federspannung 93 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "stroemung": "es strömt von B nach A, Stärke 0.93 · U/R (Pfeil 0.23 R0 lang) – mittel",
+      "hoehenlineal": "kein grauer Balken (Quelle drückt nicht)",
       "hahn": "offen (Griff längs)",
       "wasser": "auf beiden Seiten",
       "feder": "mittel",
@@ -153,13 +160,14 @@
         "t": 8.98
       },
       "kurven": "Grau fällt gerade durch null; Rot geht nach unten (Rückfluss), Blau beginnt zu fallen.",
-      "schreiber": "blau durchgezogen = Federweg (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
+      "schreiber": "blau durchgezogen = Federspannung (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
     },
     "1920_08_auto_0,2Hz_moment1.png": {
       "lage": "gekippt um 62° (A höher als B, Höhenunterschied 88 % des größten)",
       "scheibe": "in der Mitte",
       "federn": "beide Federn entspannt",
-      "stroemung": "es strömt von A nach B, Stärke 0.88 · U/R (Hals mittel) – mittel",
+      "stroemung": "es strömt von A nach B, Stärke 0.88 · U/R (Pfeil 0.22 R0 lang) – mittel",
+      "hoehenlineal": "grauer Balken nach oben, 88 % der Lineallänge",
       "hahn": "offen (Griff längs)",
       "wasser": "auf beiden Seiten",
       "feder": "mittel",
@@ -175,13 +183,14 @@
         "t": 30.86
       },
       "kurven": "Rot am oberen Scheitel, Blau geht gerade aufwärts durch null: Rot ist eine Viertelperiode voraus.",
-      "schreiber": "blau durchgezogen = Federweg (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
+      "schreiber": "blau durchgezogen = Federspannung (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
     },
     "1920_09_auto_0,2Hz_moment2.png": {
       "lage": "gekippt um 152° (A höher als B, Höhenunterschied 47 % des größten)",
       "scheibe": "Richtung B, 23 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt, Feder A gedehnt; Federspannung 47 % der größten Quellenspannung (Zeiger vor der blauen Endmarke)",
+      "federn": "Feder B zusammengedrückt (dunkel, dick), Feder A gedehnt (hell, dünn); Federspannung 47 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
       "stroemung": "es strömt nichts (kein Strahl, kein Pfeil)",
+      "hoehenlineal": "grauer Balken nach oben, 47 % der Lineallänge",
       "hahn": "offen (Griff längs)",
       "wasser": "auf beiden Seiten",
       "feder": "mittel",
@@ -197,13 +206,14 @@
         "t": 32.11
       },
       "kurven": "Blau am oberen Scheitel, Rot geht gerade abwärts durch null: Rot ist eine Viertelperiode voraus.",
-      "schreiber": "blau durchgezogen = Federweg (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
+      "schreiber": "blau durchgezogen = Federspannung (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
     },
     "1920_10_auto_0,2Hz_moment3.png": {
       "lage": "gekippt um 242° (A tiefer als B, Höhenunterschied -88 % des größten)",
       "scheibe": "in der Mitte",
       "federn": "beide Federn entspannt",
-      "stroemung": "es strömt von B nach A, Stärke 0.88 · U/R (Hals mittel) – mittel",
+      "stroemung": "es strömt von B nach A, Stärke 0.88 · U/R (Pfeil 0.22 R0 lang) – mittel",
+      "hoehenlineal": "grauer Balken nach unten, 88 % der Lineallänge",
       "hahn": "offen (Griff längs)",
       "wasser": "auf beiden Seiten",
       "feder": "mittel",
@@ -219,13 +229,14 @@
         "t": 33.36
       },
       "kurven": "Rot am unteren Scheitel, Blau geht abwärts durch null.",
-      "schreiber": "blau durchgezogen = Federweg (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
+      "schreiber": "blau durchgezogen = Federspannung (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
     },
     "1920_11_auto_0,2Hz_moment4.png": {
       "lage": "gekippt um 332° (A tiefer als B, Höhenunterschied -47 % des größten)",
       "scheibe": "Richtung A, 23 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder A zusammengedrückt, Feder B gedehnt; Federspannung 47 % der größten Quellenspannung (Zeiger vor der blauen Endmarke)",
+      "federn": "Feder A zusammengedrückt (dunkel, dick), Feder B gedehnt (hell, dünn); Federspannung 47 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung A)",
       "stroemung": "es strömt nichts (kein Strahl, kein Pfeil)",
+      "hoehenlineal": "grauer Balken nach unten, 47 % der Lineallänge",
       "hahn": "offen (Griff längs)",
       "wasser": "auf beiden Seiten",
       "feder": "mittel",
@@ -241,13 +252,14 @@
         "t": 34.61
       },
       "kurven": "Blau am unteren Scheitel, Rot geht aufwärts durch null.",
-      "schreiber": "blau durchgezogen = Federweg (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
+      "schreiber": "blau durchgezogen = Federspannung (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
     },
     "1920_12_auto_1,6Hz.png": {
       "lage": "gekippt um 120° (A höher als B, Höhenunterschied 87 % des größten)",
       "scheibe": "in der Mitte",
-      "federn": "Feder B zusammengedrückt, Feder A gedehnt; Federspannung 4 % der größten Quellenspannung (Zeiger vor der blauen Endmarke)",
-      "stroemung": "es strömt von A nach B, Stärke 0.83 · U/R (Hals mittel) – mittel",
+      "federn": "Feder B zusammengedrückt (dunkel, dick), Feder A gedehnt (hell, dünn); Federspannung 4 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "stroemung": "es strömt von A nach B, Stärke 0.83 · U/R (Pfeil 0.21 R0 lang) – mittel",
+      "hoehenlineal": "grauer Balken nach oben, 87 % der Lineallänge",
       "hahn": "offen (Griff längs)",
       "wasser": "auf beiden Seiten",
       "feder": "mittel",
@@ -262,14 +274,15 @@
         "weg": 0.018,
         "t": 12.08
       },
-      "kurven": "Blau (Federweg) ist nur noch eine flache Welle nahe der Mittellinie, Rot (Strom) schwingt fast so weit wie Grau; Rot liegt eine Viertelperiode vor Blau.",
-      "schreiber": "blau durchgezogen = Federweg (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
+      "kurven": "Blau (Federspannung) ist nur noch eine flache Welle nahe der Mittellinie, Rot (Strom) schwingt fast so weit wie Grau; Rot liegt eine Viertelperiode vor Blau.",
+      "schreiber": "blau durchgezogen = Federspannung (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
     },
     "1920_13_feder_weich_senkrecht_8s.png": {
       "lage": "senkrecht, A oben",
       "scheibe": "Richtung B, 94 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt, Feder A gedehnt; Federspannung 94 % der größten Quellenspannung (Zeiger vor der blauen Endmarke)",
-      "stroemung": "es strömt von A nach B, Stärke 0.06 · U/R (Hals mittel) – schwach",
+      "federn": "Feder B zusammengedrückt (dunkel, dick), Feder A gedehnt (hell, dünn); Federspannung 94 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "stroemung": "es strömt von A nach B, Stärke 0.06 · U/R (Pfeil 0.02 R0 lang) – schwach",
+      "hoehenlineal": "grauer Balken nach oben, 100 % der Lineallänge",
       "hahn": "offen (Griff längs)",
       "wasser": "auf beiden Seiten",
       "feder": "weich",
@@ -284,14 +297,15 @@
         "weg": 0.938,
         "t": 8.58
       },
-      "kurven": "Blau steigt langsamer (doppelte Ladezeit), Rot klingt langsamer ab.",
-      "schreiber": "blau durchgezogen = Federweg (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
+      "kurven": "Blau steigt langsamer (doppelte Ladezeit), Rot klingt langsamer ab. Blau endet so hoch wie bei harter Feder (gleiche Spannung), die Scheibe läuft aber viermal so weit.",
+      "schreiber": "blau durchgezogen = Federspannung (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
     },
     "1920_14_feder_mittel_senkrecht_8s.png": {
       "lage": "senkrecht, A oben",
       "scheibe": "Richtung B, 50 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt, Feder A gedehnt; Federspannung 100 % der größten Quellenspannung (Zeiger auf der blauen Endmarke)",
+      "federn": "Feder B zusammengedrückt (dunkel, dick), Feder A gedehnt (hell, dünn); Federspannung 100 % der größten Quellenspannung (Zeiger und blauer Balken bis zur blauen Endmarke, Richtung B)",
       "stroemung": "es strömt nichts (kein Strahl, kein Pfeil)",
+      "hoehenlineal": "grauer Balken nach oben, 100 % der Lineallänge",
       "hahn": "offen (Griff längs)",
       "wasser": "auf beiden Seiten",
       "feder": "mittel",
@@ -307,13 +321,14 @@
         "t": 8.58
       },
       "kurven": "Blau liegt auf der grauen Linie, Rot ist abgeklungen.",
-      "schreiber": "blau durchgezogen = Federweg (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
+      "schreiber": "blau durchgezogen = Federspannung (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
     },
     "1920_15_feder_hart_senkrecht_8s.png": {
       "lage": "senkrecht, A oben",
       "scheibe": "Richtung B, 25 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt, Feder A gedehnt; Federspannung 100 % der größten Quellenspannung (Zeiger auf der blauen Endmarke)",
+      "federn": "Feder B zusammengedrückt (dunkel, dick), Feder A gedehnt (hell, dünn); Federspannung 100 % der größten Quellenspannung (Zeiger und blauer Balken bis zur blauen Endmarke, Richtung B)",
       "stroemung": "es strömt nichts (kein Strahl, kein Pfeil)",
+      "hoehenlineal": "grauer Balken nach oben, 100 % der Lineallänge",
       "hahn": "offen (Griff längs)",
       "wasser": "auf beiden Seiten",
       "feder": "hart",
@@ -329,13 +344,14 @@
         "t": 8.58
       },
       "kurven": "Blau war schnell oben (halbe Ladezeit), Rot ist früh abgeklungen.",
-      "schreiber": "blau durchgezogen = Federweg (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
+      "schreiber": "blau durchgezogen = Federspannung (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
     },
     "1920_16_hals_eng_senkrecht_0,3s.png": {
       "lage": "senkrecht, A oben",
       "scheibe": "Richtung B, 10 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt, Feder A gedehnt; Federspannung 19 % der größten Quellenspannung (Zeiger vor der blauen Endmarke)",
-      "stroemung": "es strömt von A nach B, Stärke 0.40 · U/R (Hals mittel) – mittel",
+      "federn": "Feder B zusammengedrückt (dunkel, dick), Feder A gedehnt (hell, dünn); Federspannung 19 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "stroemung": "es strömt von A nach B, Stärke 0.40 · U/R (Pfeil 0.10 R0 lang) – mittel",
+      "hoehenlineal": "grauer Balken nach oben, 100 % der Lineallänge",
       "hahn": "offen (Griff längs)",
       "wasser": "auf beiden Seiten",
       "feder": "mittel",
@@ -351,13 +367,14 @@
         "t": 0.88
       },
       "kurven": "Rot springt nur halb so hoch wie bei mittlerem Hals und fällt langsam; Blau steigt langsam.",
-      "schreiber": "blau durchgezogen = Federweg (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
+      "schreiber": "blau durchgezogen = Federspannung (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
     },
     "1920_17_hals_mittel_senkrecht_0,3s.png": {
       "lage": "senkrecht, A oben",
       "scheibe": "Richtung B, 17 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt, Feder A gedehnt; Federspannung 35 % der größten Quellenspannung (Zeiger vor der blauen Endmarke)",
-      "stroemung": "es strömt von A nach B, Stärke 0.65 · U/R (Hals mittel) – mittel",
+      "federn": "Feder B zusammengedrückt (dunkel, dick), Feder A gedehnt (hell, dünn); Federspannung 35 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "stroemung": "es strömt von A nach B, Stärke 0.65 · U/R (Pfeil 0.16 R0 lang) – mittel",
+      "hoehenlineal": "grauer Balken nach oben, 100 % der Lineallänge",
       "hahn": "offen (Griff längs)",
       "wasser": "auf beiden Seiten",
       "feder": "mittel",
@@ -373,13 +390,14 @@
         "t": 0.88
       },
       "kurven": "Rot sofort hoch und fallend, Blau steigt.",
-      "schreiber": "blau durchgezogen = Federweg (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
+      "schreiber": "blau durchgezogen = Federspannung (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
     },
     "1920_18_hals_weit_senkrecht_0,3s.png": {
       "lage": "senkrecht, A oben",
       "scheibe": "Richtung B, 29 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt, Feder A gedehnt; Federspannung 57 % der größten Quellenspannung (Zeiger vor der blauen Endmarke)",
-      "stroemung": "es strömt von A nach B, Stärke 0.86 · U/R (Hals mittel) – mittel",
+      "federn": "Feder B zusammengedrückt (dunkel, dick), Feder A gedehnt (hell, dünn); Federspannung 57 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "stroemung": "es strömt von A nach B, Stärke 0.86 · U/R (Pfeil 0.21 R0 lang) – mittel",
+      "hoehenlineal": "grauer Balken nach oben, 100 % der Lineallänge",
       "hahn": "offen (Griff längs)",
       "wasser": "auf beiden Seiten",
       "feder": "mittel",
@@ -395,7 +413,7 @@
         "t": 0.88
       },
       "kurven": "Rot springt doppelt so hoch wie bei mittlerem Hals und fällt schnell; Blau steigt schnell.",
-      "schreiber": "blau durchgezogen = Federweg (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
+      "schreiber": "blau durchgezogen = Federspannung (Spannung an der Feder), rot gestrichelt = Strom, grau dünn = Höhenunterschied (Quelle)"
     },
     "3840_01_waagerecht_neu.png": {
       "wie": "1920_01_waagerecht_neu.png, nur doppelte Auflösung"
@@ -421,8 +439,9 @@
     "1920_19_hals_weit_gewendet_uebersteuert.png": {
       "lage": "gekippt um 214° (A tiefer als B, Höhenunterschied -57 % des größten)",
       "scheibe": "Richtung B, 37 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt, Feder A gedehnt; Federspannung 73 % der größten Quellenspannung (Zeiger vor der blauen Endmarke)",
-      "stroemung": "es strömt von B nach A, Stärke 2.59 · U/R (Hals mittel) – stark",
+      "federn": "Feder B zusammengedrückt (dunkel, dick), Feder A gedehnt (hell, dünn); Federspannung 73 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "stroemung": "es strömt von B nach A, Stärke 2.59 · U/R (Pfeil 0.50 R0 lang) – stark",
+      "hoehenlineal": "grauer Balken nach unten, 57 % der Lineallänge",
       "hahn": "offen (Griff längs)",
       "wasser": "auf beiden Seiten",
       "feder": "mittel",

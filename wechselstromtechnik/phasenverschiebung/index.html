@@ -12,7 +12,7 @@
   --warnfarbe: #263238;   /* Warnmarken der Membran: Anthrazit, hebt sich vom roten Strom ab */
   --orange: #b36b00; --grau: #8194a8; --linie: #dce5ee;
   --wasser: #dcebf8; --wand: #5d6d7e; --bauteil: #2c3e50;
-  --quelle: #6b7f94; }      /* Feder: Hoehenunterschied der Sanduhr als grauer Bezug */
+  --quelle: #4f565d; }      /* Feder: Hoehenunterschied der Sanduhr als grauer Bezug */
 /* Alles in rem: waechst mit der Bildschirmbreite (16:9-Beamer), begrenzt durch die Hoehe */
 html { font-size: clamp(15px, min(1.5vw, 2.667vh), 60px); }   /* 3840x2160 bei dpr 1 = doppelte 1920x1080 */
 * { box-sizing: border-box; }
@@ -69,7 +69,7 @@ button:disabled { opacity: 0.38; cursor: default; background: white; }
 .lu + b, .li + b { font-weight: normal; }
 .lq { display: inline-block; width: 2rem; height: 0; vertical-align: middle; margin-right: 0.35rem;
   border-top: max(2.5px, 0.09rem) solid var(--quelle); }
-.legende .q { color: #4a5a6a; }
+.legende .q { color: var(--quelle); }
 .legende .u { color: var(--hblue); }
 .legende .i { color: var(--irotschrift); }
 #hinktGrad { color: var(--irotschrift); font-size: 0.9rem; white-space: nowrap; }
@@ -93,7 +93,7 @@ button:disabled { opacity: 0.38; cursor: default; background: white; }
 .kurveU { fill: none; stroke: var(--hblue); stroke-width: 4.6; stroke-linejoin: round; }
 .kurveI { fill: none; stroke: var(--irot); stroke-width: 4.6; stroke-dasharray: 14 8;
   stroke-linejoin: round; }
-.kurveQ { fill: none; stroke: var(--quelle); stroke-width: 2.6; stroke-linejoin: round; }
+.kurveQ { fill: none; stroke: var(--quelle); stroke-width: 2; stroke-linejoin: round; }
 .rand { stroke: var(--warnfarbe); stroke-width: 8; fill: none; }
 .marke { stroke: var(--orange); stroke-width: 3; }
 .punktU { fill: var(--hblue); stroke: white; stroke-width: 2.5; }
@@ -568,6 +568,7 @@ var MODELL = (function () {
   const MENGE_F = 5;           // Darstellung: Wasser je Bauch bei q = 0 (|q| <= Q_VOLL = 3, also nie leer)
   const VOLL_F = 0.9;          // ein Bauch ist zu 90 % voll, wenn alles Wasser in ihm ist
   const F_I_KAESTCHEN = 1.9;   // Schreiber: U/R (Hals mittel) in Kaestchen, 2 U/R (Wenden) passt noch ins Bild
+  const F_EINGESCHWUNGEN = 0.015;   // Momente erst, wenn Moment 1/3 den Strom auf 1,5 % genau am Scheitel zeigt
 
   function halsFaktor(hals) {
     if (hals === undefined || hals === null) return 1;
@@ -630,6 +631,18 @@ var MODELL = (function () {
     if (n === 4) return iAlt < 0 && iNeu >= 0 && qNeu < 0;
     return false;
   }
+  // Automatik eingeschwungen? Beidseitig mit offenem Hahn ist der eingeschwungene Zustand bekannt:
+  // q = C*U/sqrt(1+(w*RC)^2) * sin(Winkel - arctan(w*RC)). Die Abweichung e = q - q_ein klingt mit exp(-t/RC) ab,
+  // im Strom wirkt sie als -e/RC. Haelt Moment 1 oder 3 (Scheibe in der Mitte), ist der Strom dann mindestens
+  // sqrt(1 - r^2) - r/(w*RC) seines Scheitels (r = |e| / Scheitel von q). Frei, wenn das >= 98,5 % ist.
+  // Moment 2 und 4 (Strom null) stimmen immer, denn i = dq/dt: die Scheibe kehrt genau dort um.
+  function federEingeschwungen(z, a) {
+    if (!a || z.hahn === 'zu' || z.fuellung !== 'beidseitig') return false;
+    const C = federKapazitaet(z.feder), rc = federZeitkonstante(z.feder, z.hals), wt = 2 * Math.PI * a.f * rc;
+    const amp = C * U_DACH / Math.sqrt(1 + wt * wt);
+    const r = Math.abs(z.q - amp * Math.sin(z.winkel * Math.PI / 180 - Math.atan(wt))) / amp;
+    return r < 1 && Math.sqrt(1 - r * r) - r / wt >= 1 - F_EINGESCHWUNGEN;
+  }
   // Darstellung: Fuellung der Baeuche (Anteil am Bauch), Federweg (Anteil am vollen Weg), Skala
   function federFuellung(q, fuellung) {
     return { a: VOLL_F * (MENGE_F - q) / (2 * MENGE_F),
@@ -641,8 +654,8 @@ var MODELL = (function () {
   function federIKaestchen(i) { return F_I_KAESTCHEN * i / I_FEDER_REF; }
 
   return {
-    R_FEDER, C_FEDER, HAELSE, FUELLUNGEN, I_FEDER_REF, Q_VOLL, MENGE_F, VOLL_F, F_I_KAESTCHEN,
-    halsFaktor, federKapazitaet, federWiderstand, federZeitkonstante, federQuelle, federStrom, federAktualisieren,
+    R_FEDER, C_FEDER, HAELSE, FUELLUNGEN, I_FEDER_REF, Q_VOLL, MENGE_F, VOLL_F, F_I_KAESTCHEN, F_EINGESCHWUNGEN,
+    federEingeschwungen, halsFaktor, federKapazitaet, federWiderstand, federZeitkonstante, federQuelle, federStrom, federAktualisieren,
     federNeu, federSchritt, federVoran, federMomentErreicht, federFuellung, federWeg, federSkala,
     federUKaestchen, federIKaestchen, U_DACH, C0, STUFEN, START_STUFE, GROESSEN, START_GROESSE, KAESTCHEN, KAESTCHEN_ZEIT,
     DURCHLAUF_S, U_KAESTCHEN, I_START_KAESTCHEN, RAND_KAESTCHEN, MOMENT_WINKEL,
@@ -681,12 +694,12 @@ if (typeof module !== 'undefined') module.exports = MODELL;
     rad: 'Rad mit etwas Reibung &ndash; das ist der Drahtwiderstand',
     feder: 'Engstelle im Hals &ndash; das ist der Vorwiderstand'
   };
-  const LEGENDE = { membran: ['Druck', 'Strömung'], rad: ['Höhenunterschied', 'Drehzahl'], feder: ['Federweg', 'Strömung'] };
+  const LEGENDE = { membran: ['Druck', 'Strömung'], rad: ['Höhenunterschied', 'Drehzahl'], feder: ['Federspannung', 'Strömung'] };
   const LEGENDE_U = { membran: ' (Spannung <i>u</i>)', rad: ' (Spannung <i>u</i>)', feder: ' (Spannung an der Feder)' };
   const BAUTEIL = { membran: 'Membran', rad: 'Rad', feder: 'Feder' };
   const CANVAS_TEXT = {
     rad: 'Sanduhr mit schwerem Rad im Hals, mit Finger oder Maus drehbar. Blaues Ende A, Höhenlineal rechts: Spannung. Roter Drehbogen am Rad: Drehzahl, also Strom.',
-    feder: 'Sanduhr mit Zylinder im Hals, darin eine Scheibe zwischen zwei Federn; mit Finger oder Maus drehbar. Blauer Zeiger an der Scheibe: Federweg, also Spannung an der Feder. Roter Pfeil und dunkler Strahl an der Engstelle: Strom. Höhenlineal rechts: Höhenunterschied der Quelle.'
+    feder: 'Sanduhr mit Zylinder im Hals, darin eine Scheibe zwischen zwei Federn; mit Finger oder Maus drehbar. Blauer Zeiger und Balken an der Skala: Federspannung, also Spannung an der Feder. Roter Pfeil und dunkler Strahl an der Engstelle: Strom. Höhenlineal rechts: Höhenunterschied der Quelle.'
   };
 
   // Zustand: jede Welt behaelt ihren eigenen
@@ -975,9 +988,14 @@ if (typeof module !== 'undefined') module.exports = MODELL;
   // Feder-Einsatz (Masse in R0, Glas-System, s von der Mitte Richtung B positiv):
   // Zylinder bis ZE, halbe Breite ZW; Engstelle von ZE bis SE, halbe Breite EW je Hals (eng, mittel, weit);
   // Bauch ab SE (Anfang halbe Breite WB0). HUB: Federweg bei voller Ladung der weichen Feder, DD: halbe Scheibendicke.
-  // XS: Skala aussen am Zylinder (Seite x > 0), XP: roter Strompfeil (Seite x < 0), HAHN: Hahn in der Engstelle A.
-  const GF = { ZE: 0.40, ZW: 0.165, SE: 0.53, WB0: 0.085, EW: [0.035, 0.055, 0.078], HUB: 0.28, DD: 0.03,
-    XS: 0.25, XP: 0.30, PFEIL_S: -0.40, HAHN_S: -0.465, HAHN_R: 0.068 };
+  // Der Zylinder ist so lang wie moeglich (Kappen fest, Baeuche kurz): bei vollem Hub bleiben der gedrueckten
+  // Feder noch 0,06 R0. XS: Skala aussen am Zylinder (Seite x > 0), XP/PFEIL_S: roter Strompfeil (Seite x < 0,
+  // Fuss an der Engstelle A), HAHN: Hahn in der Engstelle A.
+  const GF = { ZE: 0.53, ZW: 0.165, SE: 0.67, WB0: 0.085, EW: [0.028, 0.05, 0.084], HUB: 0.43, DD: 0.03,
+    XS: 0.27, XP: 0.30, PFEIL_S: -0.585, HAHN_S: -0.625, HAHN_R: 0.09 };
+  const F_STRAHL = 0.04;       // halbe Strahlbreite an der Engstelle je U/R (in R0), hoechstens die Engstelle
+  const F_PFEIL = 0.25;        // Pfeillaenge je U/R (in R0), gekappt bei 2 U/R
+  const QUELLE_GRAU = '#4f565d';   // Quelle: Lineal, Kurve im Schreiber und Legende
   function profilF(s) {        // Bauch der Feder-Sanduhr: wie beim Rad, nur kuerzer (beginnt erst bei SE)
     const { YE, WMAX, WE } = GEO, t = (s - GF.SE) / (YE - GF.SE);
     if (t < 0.6) return GF.WB0 + (WMAX - GF.WB0) * Math.pow(Math.sin(t / 0.6 * Math.PI / 2), 1.4);
@@ -1101,9 +1119,10 @@ if (typeof module !== 'undefined') module.exports = MODELL;
       g.moveTo(xr - l, y); g.lineTo(xr, y);
     });
     g.strokeStyle = '#7f95ad'; g.lineWidth = Math.max(1.5, 0.008 * R0); g.stroke();
-    if (st.bild === 'feder') {     // Feder: Quelle grau (Bezug), Blau gehoert dem Federweg
-      textLauf(g, [['Höhenunterschied (Quelle)', 0]], Math.min(w - 0.2 * LY.rem, xr + wr + 0.3 * fs), fs, 'right', '#4a5a6a', fs);
-      textLauf(g, [['Strömung (Strom ', 0], ['i', 1], [')', 0]], 0.2 * LY.rem, fs, 'left', '#9e1b1b', fs);
+    if (st.bild === 'feder') {     // Feder: Quelle grau (Bezug), Blau gehoert der Federspannung; Schrift etwas groesser
+      const ff = 1.15 * fs;
+      textLauf(g, [['Höhenunterschied (Quelle)', 0]], Math.min(w - 0.2 * LY.rem, xr + wr + 0.3 * fs), ff, 'right', QUELLE_GRAU, ff);
+      textLauf(g, [['Strömung (Strom ', 0], ['i', 1], [')', 0]], 0.2 * LY.rem, ff, 'left', '#9e1b1b', ff);
       return;
     }
     textLauf(g, [['Höhenunterschied (Spannung ', 0], ['u', 1], [')', 0]], Math.min(w - 0.2 * LY.rem, xr + wr + 0.3 * fs), fs, 'right', BLAU, fs);
@@ -1556,12 +1575,16 @@ if (typeof module !== 'undefined') module.exports = MODELL;
       ctx.setLineDash([]); ctx.lineDashOffset = 0;
     }
   }
-  // Schraubenfeder von y0 (Zylinderende) bis y1 (Scheibe); k > 0 gedrueckt, k < 0 gedehnt (Kraft wie uC/U)
-  function federZeichnen(y0, y1, k) {
-    const R0 = LY.R0, n = 6, amp = 0.118 * R0, L = y1 - y0, t = Math.min(1, Math.abs(k));
-    const c0 = [79, 99, 119], c1 = k >= 0 ? [38, 54, 72] : [160, 176, 193];
+  // Schraubenfeder von y0 (Zylinderende) bis y1 (Scheibe); k > 0 gedrueckt, k < 0 gedehnt (Kraft wie uC/U).
+  // Gedrueckt: fast schwarz und dick; gedehnt: fast weiss und duenn (hebt sich vom Wasser ab). Der Kontrast waechst
+  // mit der Wurzel von |k|, so ist schon ein halber Ausschlag deutlich. Haerte: weich duenner Draht und weite Wendel,
+  // hart dicker Draht und enge Wendel.
+  const FEDER_DRAHT = [0.7, 1, 1.45], FEDER_WENDEL = [0.13, 0.118, 0.104];
+  function federZeichnen(y0, y1, k, feder) {
+    const R0 = LY.R0, n = 6, amp = FEDER_WENDEL[feder] * R0, L = y1 - y0, t = Math.min(1, Math.sqrt(Math.abs(k)));
+    const c0 = [79, 99, 119], c1 = k >= 0 ? [14, 21, 30] : [240, 246, 252];
     const farbe = 'rgb(' + c0.map((v, j) => Math.round(v + (c1[j] - v) * t)).join(',') + ')';
-    const breit = (0.022 + 0.012 * Math.max(-1, Math.min(1, k))) * R0;
+    const breit = (0.022 + (k >= 0 ? 0.016 : -0.009) * t) * FEDER_DRAHT[feder] * R0;
     const P = j => [(j % 2 ? 1 : -1) * amp, y0 + L * j / (2 * n)];
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath();                   // hintere Straenge: duenn und blass
@@ -1586,28 +1609,33 @@ if (typeof module !== 'undefined') module.exports = MODELL;
     const a = Math.abs(iRel);
     if (a >= F_SCHWELLE) {
       const d = Math.sign(iRel), am = Math.min(a, 2);
-      // in die Kammer stromab (i > 0: Kammer A, Richtung Scheibe) und in den Bauch stromab (i > 0: Bauch B)
+      // Breite und Laenge wie der Strom: an der Engstelle halbe Breite F_STRAHL je U/R (hoechstens die Engstelle),
+      // danach etwa doppelt so breit. In die Kammer stromab (i > 0: Kammer A) und in den Bauch stromab (i > 0: Bauch B).
+      const w0 = Math.min(ew, F_STRAHL * am * R0);
       const kLen = d > 0 ? sd - dd + zi : zi - sd - dd;
-      const lenK = Math.min(0.9 * kLen, (0.08 + 0.12 * am) * R0), w1K = Math.min(0.92 * zw, ew + (0.03 + 0.05 * am) * R0);
-      const lenB = (0.08 + 0.12 * am) * R0, w1B = ew + (0.025 + 0.045 * am) * R0;
-      fahne(d > 0 ? -zi : zi, d, ew, w1K, lenK, d > 0 || beid);
-      fahne(d > 0 ? se : -se, d, ew, w1B, lenB, d < 0 || beid);
-      federInfo.strahl = { richtung: d, staerke: a, breiteKammer: 2 * w1K / R0, laengeKammer: lenK / R0 };
+      const lenK = Math.min(0.9 * kLen, (0.03 + 0.17 * am) * R0), w1K = Math.min(0.92 * zw, 2.2 * w0 + 0.004 * R0);
+      const lenB = Math.min(0.85 * (GEO.YE - GF.SE) * R0, (0.03 + 0.15 * am) * R0), w1B = 2 * w0 + 0.004 * R0;
+      fahne(d > 0 ? -zi : zi, d, w0, w1K, lenK, d > 0 || beid);
+      fahne(d > 0 ? se : -se, d, w0, w1B, lenB, d < 0 || beid);
+      federInfo.strahl = { richtung: d, staerke: a, breiteEng: 2 * w0 / R0, breiteKammer: 2 * w1K / R0, laengeKammer: lenK / R0 };
     }
     // Federn: Kraft wie die Spannung an der Feder; uC > 0 drueckt die Feder B zusammen und dehnt die Feder A
     const k = z.uC / M.U_DACH;
-    federZeichnen(-zi, sd - dd, -k);
-    federZeichnen(zi, sd + dd, k);
+    federZeichnen(-zi, sd - dd, -k, z.feder);
+    federZeichnen(zi, sd + dd, k, z.feder);
     // Scheibe: kraeftiger dunkler Balken quer im Zylinder, weiss abgesetzt gegen die gedrueckte Feder
     ctx.fillStyle = 'white';
     ctx.fillRect(-zw, sd - dd - 0.014 * R0, 2 * zw, 2 * dd + 0.028 * R0);
     ctx.fillStyle = '#111a22';
     ctx.fillRect(-zw, sd - dd, 2 * zw, 2 * dd);
   }
-  // Laufende Punkte durch beide Engstellen (nur wo Wasser ist), immer stromab
+  // Laufende Punkte durch beide Engstellen (nur wo Wasser ist), immer stromab. Tempo wie der Strom (FS.lauf),
+  // Zahl auch: jeder Platz hat eine feste Schwelle (gleichmaessig gestreut), sichtbar ab |i| > 1,2 U/R * Schwelle.
+  // Bei 0,06 U/R laeuft so ein einzelner Punkt, ab 1,2 U/R alle 18.
   function punkteZeichnen(z, iRel) {
-    if (Math.abs(iRel) < F_SCHWELLE) return;
-    const R0 = LY.R0, ew = (GF.EW[z.hals] - GEO.GW / 2) * R0, d = Math.sign(iRel), N = 7, r = 0.017 * R0;
+    const a = Math.abs(iRel);
+    if (a < F_SCHWELLE) return;
+    const R0 = LY.R0, ew = (GF.EW[z.hals] - GEO.GW / 2) * R0, d = Math.sign(iRel), N = 9, r = 0.017 * R0, frei = a / 1.2;
     const ze = GF.ZE * R0, se = GF.SE * R0;
     ctx.beginPath();
     [-1, 1].forEach(seite => {         // -1: Engstelle A, 1: Engstelle B
@@ -1615,6 +1643,7 @@ if (typeof module !== 'undefined') module.exports = MODELL;
       const yi = seite * (GF.ZE - 0.1) * R0, ya = seite * (GF.SE + 0.06) * R0;
       const y0 = d * seite > 0 ? yi : ya, y1 = d * seite > 0 ? ya : yi;
       for (let k = 0; k < N; k++) for (let spur = 0; spur < 2; spur++) {
+        if ((k * 0.618034 + 0.5 * spur) % 1 >= frei) continue;
         const u = ((k + 0.5 * spur) / N + FS.lauf) % 1, y = y0 + (y1 - y0) * u, ay = Math.abs(y);
         const aus = ay >= ze && ay <= se ? 0 : Math.min(Math.abs(ay - ze), Math.abs(ay - se));
         const x = (spur ? 1 : -1) * (Math.max(0, ew - r) * 0.6 + 0.5 * aus);
@@ -1630,33 +1659,38 @@ if (typeof module !== 'undefined') module.exports = MODELL;
     const bw = Math.max(0.02 * R0, (GF.EW[z.hals] - GEO.GW / 2) * R0);
     ctx.beginPath(); ctx.arc(0, yc, rb, 0, 2 * Math.PI);
     ctx.fillStyle = '#dfe6ee'; ctx.fill();
-    ctx.lineWidth = 0.016 * R0; ctx.strokeStyle = DUNKEL; ctx.stroke();
+    ctx.lineWidth = 0.02 * R0; ctx.strokeStyle = DUNKEL; ctx.stroke();
     ctx.save(); ctx.beginPath(); ctx.arc(0, yc, rb - 0.008 * R0, 0, 2 * Math.PI); ctx.clip();
     ctx.fillStyle = WASSER_Z;
     if (offen) ctx.fillRect(-bw, yc - rb, 2 * bw, 2 * rb); else ctx.fillRect(-rb, yc - bw, 2 * rb, 2 * bw);
     ctx.restore();
     ctx.beginPath(); ctx.moveTo(0, yc);
-    if (offen) ctx.lineTo(0, yc - 0.17 * R0); else ctx.lineTo(-0.17 * R0, yc);
-    ctx.lineCap = 'round'; ctx.lineWidth = 0.044 * R0; ctx.strokeStyle = '#1b2631'; ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, yc, 0.026 * R0, 0, 2 * Math.PI); ctx.fillStyle = '#1b2631'; ctx.fill();
+    if (offen) ctx.lineTo(0, yc - 0.2 * R0); else ctx.lineTo(-0.2 * R0, yc);
+    ctx.lineCap = 'round'; ctx.lineWidth = 0.075 * R0; ctx.strokeStyle = 'white'; ctx.stroke();   // weisser Saum
+    ctx.lineWidth = 0.05 * R0; ctx.strokeStyle = '#1b2631'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, yc, 0.032 * R0, 0, 2 * Math.PI); ctx.fillStyle = '#1b2631'; ctx.fill();
   }
-  // Blauer Zeiger von der Scheibe auf die Skala, dazu ein blasser Balken an der Skala von der Mitte bis zum Zeiger
+  // Blauer Zeiger von der Scheibe auf die Skala, dazu ein blauer Balken aussen an der Skala von der Nullmarke bis
+  // zum Zeiger (wie der Balken im Hoehenlineal): auch ein kleiner Ausschlag ist so eine farbige Flaeche samt Richtung.
+  // Der Balken liegt jenseits der Spitze, damit sie ihn nicht verdeckt; die langen Marken ragen ueber ihn hinaus.
   function zeigerZeichnen(sd) {
-    const R0 = LY.R0, xs = GF.XS * R0, tl = 0.075 * R0, tw = 0.052 * R0;
-    ctx.fillStyle = 'rgba(0,70,140,0.32)';
-    ctx.fillRect(xs - 0.032 * R0, Math.min(0, sd), 0.032 * R0, Math.abs(sd));
+    const R0 = LY.R0, xs = GF.XS * R0, tl = 0.075 * R0, tw = 0.052 * R0, bb = 0.05 * R0;
+    ctx.fillStyle = 'rgba(0,70,140,0.7)';
+    ctx.fillRect(xs + 0.008 * R0, Math.min(0, sd), bb, Math.abs(sd));
     ctx.beginPath(); ctx.moveTo(0, sd); ctx.lineTo(xs - tl + 1, sd);
     ctx.lineCap = 'butt'; ctx.lineWidth = 0.032 * R0; ctx.strokeStyle = BLAU; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(xs + 0.006 * R0, sd); ctx.lineTo(xs - tl, sd - tw); ctx.lineTo(xs - tl, sd + tw); ctx.closePath();
     ctx.fillStyle = BLAU; ctx.fill();
   }
-  // Roter Pfeil neben der Engstelle A (Seite ohne Skala): Laenge wie der Strom, Spitze in Fliessrichtung
+  // Roter Pfeil neben der Engstelle A (Seite ohne Skala): Laenge F_PFEIL je U/R (linear ab 0, gekappt bei 2 U/R),
+  // ein Ende an der Engstelle A, Spitze in Fliessrichtung (A nach B: weg von der Engstelle, B nach A: zu ihr hin)
   function stromPfeil(iRel) {
     const a = Math.abs(iRel);
     if (a < F_SCHWELLE) return;
-    const R0 = LY.R0, d = Math.sign(iRel), x = -GF.XP * R0, yc = GF.PFEIL_S * R0;
-    const L = (0.14 + 0.13 * Math.min(a, 2)) * R0, hl = Math.min(0.1 * R0, 0.65 * L), hw = 0.072 * R0, sw = 0.028 * R0;
-    const y0 = yc - d * L / 2, y1 = yc + d * L / 2, yb = y1 - d * hl;
+    const R0 = LY.R0, d = Math.sign(iRel), x = -GF.XP * R0, sA = GF.PFEIL_S * R0;
+    const L = F_PFEIL * Math.min(a, 2) * R0, hl = Math.min(0.095 * R0, 0.6 * L);
+    const hw = Math.min(0.072 * R0, 0.025 * R0 + 0.6 * L), sw = Math.min(0.028 * R0, 0.4 * hw);
+    const y0 = d > 0 ? sA : sA + L, y1 = d > 0 ? sA + L : sA, yb = y1 - d * hl;
     ctx.beginPath();
     ctx.moveTo(x - sw, y0); ctx.lineTo(x - sw, yb); ctx.lineTo(x - hw, yb); ctx.lineTo(x, y1);
     ctx.lineTo(x + hw, yb); ctx.lineTo(x + sw, yb); ctx.lineTo(x + sw, y0); ctx.closePath();
@@ -1679,26 +1713,27 @@ if (typeof module !== 'undefined') module.exports = MODELL;
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.drawImage(grund, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // Hoehe von A (Quelle): grauer Balken im Lineal, gestrichelt mit dem Ende A verbunden
-    const xA = cx + R0 * Math.cos(th), yA = cy - R0 * Math.sin(th);
+    // Quelle: grauer Balken im Lineal nach dem Modell-u (einseitig mit B oben: 0, denn B drueckt nicht);
+    // die gestrichelte Linie zeigt die Hoehe des Endes A
+    const xA = cx + R0 * Math.cos(th), yA = cy - R0 * Math.sin(th), yQ = cy - z.u / M.U_DACH * R0;
     ctx.setLineDash([0.035 * R0, 0.03 * R0]);
     ctx.beginPath(); ctx.moveTo(xA, yA); ctx.lineTo(xr + wr, yA);
     ctx.strokeStyle = 'rgba(74,90,106,0.55)'; ctx.lineWidth = Math.max(1.5, 0.01 * R0); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#6b7f94';
-    ctx.fillRect(xr, Math.min(cy, yA), wr, Math.abs(yA - cy));
-    ctx.fillRect(xr - 0.04 * R0, yA - 0.013 * R0, wr + 0.08 * R0, 0.026 * R0);
+    ctx.fillStyle = QUELLE_GRAU;
+    ctx.fillRect(xr, Math.min(cy, yQ), wr, Math.abs(yQ - cy));
+    ctx.fillRect(xr - 0.04 * R0, yQ - 0.013 * R0, wr + 0.08 * R0, 0.026 * R0);
     setzeGlas(glasHF);
     const fu = M.federFuellung(z.q, z.fuellung);
     pegelF[0] = wasser(LY.F.polyA, fu.a, ca, sa, LY.F);
     pegelF[1] = wasser(LY.F.polyB, fu.b, ca, sa, LY.F);
     const iRel = z.i / M.I_FEDER_REF, sd = M.federWeg(z.q) * GF.HUB * R0;
-    federInfo = { strahl: null, pfeil: null };
+    federInfo = { strahl: null, pfeil: null, lineal: yQ };
     gedreht(() => { ctx.clip(LY.glasF); einsatzZeichnen(z, sd, iRel); });
     setzeGlas(glasVF);
     gedreht(() => {
-      hahnZeichnen(z);
       ctx.save(); ctx.clip(LY.glasF); punkteZeichnen(z, iRel); ctx.restore();
+      hahnZeichnen(z);                 // ueber den Punkten, damit der Hahn immer zu sehen ist
       zeigerZeichnen(sd);
       stromPfeil(iRel);
       const m = ctx.getTransform();
@@ -1712,7 +1747,7 @@ if (typeof module !== 'undefined') module.exports = MODELL;
     ctx.fillStyle = DUNKEL; ctx.fillText('B', cx - sk * sa, cy + sk * ca + 0.006 * R0);
     federInfo.zu = null;
     if (z.hahn === 'zu') {
-      const x = -0.31 * R0, y = GF.HAHN_S * R0, X = cx + x * ca - y * sa, Y = cy + x * sa + y * ca;
+      const x = -0.38 * R0, y = GF.HAHN_S * R0, X = cx + x * ca - y * sa, Y = cy + x * sa + y * ca;
       ctx.font = 'bold ' + (0.16 * R0).toFixed(1) + 'px Georgia, "Times New Roman", serif';
       ctx.lineJoin = 'round'; ctx.lineWidth = 0.04 * R0; ctx.strokeStyle = 'white'; ctx.strokeText('zu', X, Y + 0.01 * R0);
       ctx.fillStyle = '#263238'; ctx.fillText('zu', X, Y + 0.01 * R0);
@@ -1825,15 +1860,20 @@ if (typeof module !== 'undefined') module.exports = MODELL;
     const f = st.f;
     if (z.n % SCHREIB_N === 0) schreibeF(z.t, z.uC, z.i, z.u);
     if (f.auto) lagSchrittF(z, iAlt, uCAlt, f.auto.f);
-    if (f.ziel && federMomenteFrei() && M.federMomentErreicht(f.ziel, qAlt, z.q, iAlt, z.i)) {
+    // Momente erst eingeschwungen: sonst stimmt der Text nicht (z. B. Moment 1 kurz nach einem Frequenzwechsel)
+    if (f.ziel && federMomenteFrei() && M.federEingeschwungen(z, f.auto) && M.federMomentErreicht(f.ziel, qAlt, z.q, iAlt, z.i)) {
       f.moment = f.ziel; f.ziel = null; f.laeuft = false;
       return true;
     }
     return false;
   }
+  const federWartet = () => !!(st.f.ziel && st.f.auto && !M.federEingeschwungen(st.f.z, st.f.auto));
+  let anzeigeWarteF = false;
   function zeigeLaufendF() {
     const f = st.f, lag = f.auto && f.z.fuellung === 'beidseitig' ? 'Feder hinkt dem Strom nach: ' + lagTextF() : '';
     if (lag !== anzeigeLag) { el.hinktGrad.textContent = lag; anzeigeLag = lag; }
+    const warte = federWartet();
+    if (warte !== anzeigeWarteF) { anzeigeWarteF = warte; zeigeTexte(); }
   }
   function federTakt(dt) {
     const f = st.f, z = f.z;
@@ -1966,7 +2006,7 @@ if (typeof module !== 'undefined') module.exports = MODELL;
       const lt = 'Leertaste: ' + (w.laeuft ? 'Pause' : 'weiter');
       el.momentZeile.textContent = bild === 'membran'
         ? 'Tasten 1 bis 4 oder Bild ab/auf: an einem der vier Momente anhalten · ' + lt
-        : w.ziel ? 'Läuft bis Moment ' + w.ziel + ' …'
+        : w.ziel ? 'Läuft bis Moment ' + w.ziel + ' …' + (bild === 'feder' && federWartet() ? ' wartet, bis die Schwingung eingeschwungen ist' : '')
         : w.auto && bild === 'feder' && !federMomenteFrei()
           ? (w.z.hahn === 'zu' ? 'Hahn zu: die Scheibe bleibt stehen · Momente 1 bis 4 nur mit offenem Hahn · '
             : 'Momente 1 bis 4 nur mit Wasser auf beiden Seiten · ') + lt
@@ -2211,8 +2251,8 @@ if (typeof module !== 'undefined') module.exports = MODELL;
         hahn: z.hahn, fuellung: z.fuellung, feder: M.GROESSEN.feder[z.feder].name, hals: M.HAELSE[z.hals].name,
         laeuft: f.laeuft, auto: f.auto ? f.auto.f : null, bew: !!f.bew, moment: f.moment, ziel: f.ziel, lag: lagTextF(),
         cx: LY && LY.cx, cy: LY && LY.cy, R0: LY && LY.R0, pegelA: pegelF[0], pegelB: pegelF[1],
-        weg: M.federWeg(z.q), scheibe: federInfo && federInfo.scheibe, strahl: federInfo && federInfo.strahl,
-        pfeil: federInfo && federInfo.pfeil, zuText: federInfo && federInfo.zu,
+        weg: M.federWeg(z.q), hub: GF.HUB, scheibe: federInfo && federInfo.scheibe, strahl: federInfo && federInfo.strahl,
+        pfeil: federInfo && federInfo.pfeil, zuText: federInfo && federInfo.zu, lineal: federInfo && federInfo.lineal,
         kappeA: LY && [LY.cx + Math.sin((90 - z.winkel) * D2R) * 0.93 * LY.R0, LY.cy - Math.cos((90 - z.winkel) * D2R) * 0.93 * LY.R0] };
     }
     const r = st.r, z = r.z;
