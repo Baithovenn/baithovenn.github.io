@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Kondensator und Spule im Wasserbild: Gummimembran und schweres Wasserrad im Rohr. Druck (Spannung) und Strömung (Strom) über der Zeit, um eine Viertelperiode verschoben.">
+<title>Phasenverschiebung – Membran und Rad im Wasserbild</title>
+<style>
+:root { --hblue: #00468c; --hbg: #ebf2fa; --hgruen: #146e3c;
+  --igruen: #22a845;   /* hellere Linienfarbe fuer i: am Beamer deutlich heller als das Blau von u */
+  --warnrot: #aa1e1e; --orange: #b36b00; --grau: #8194a8; --linie: #dce5ee;
+  --wasser: #dcebf8; --wand: #5d6d7e; --bauteil: #2c3e50; }
+/* Alles in rem: waechst mit der Bildschirmbreite (16:9-Beamer), begrenzt durch die Hoehe */
+html { font-size: clamp(15px, min(1.5vw, 2.667vh), 30px); }
+* { box-sizing: border-box; }
+body { font-family: Georgia, 'Times New Roman', serif; margin: 0;
+  background: #f7f8fa; color: #1a1a1a;
+  height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+#sitebar { display: flex; align-items: center; gap: 0.5rem; min-height: 2.4rem; flex: none;
+  padding: 2px 0.75rem; background: white; border-bottom: 1.5px solid var(--linie);
+  color: var(--hblue); text-decoration: none; font-weight: bold; font-size: 0.98rem; }
+#sitebar .sblogo { width: 1.4rem; height: 1.4rem; display: grid; place-items: center;
+  border: 1.5px solid var(--hblue); border-radius: 7px; background: var(--hbg);
+  font-size: 1.05rem; }
+#sitebar .sbdim { color: var(--grau); font-weight: normal; font-size: 0.95rem; }
+#sitebar:active { background: var(--hbg); }
+.wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.45rem;
+  padding: 0.35rem 0.7rem 0.5rem; }
+.titelzeile { display: flex; align-items: center; gap: 0.4rem 1.2rem; flex-wrap: wrap; flex: none; }
+h1 { color: var(--hblue); font-size: 1.35rem; margin: 0; }
+.sub { color: #556; margin: 0; font-size: 0.95rem; flex: 1; text-align: right; }
+
+.karte { background: white; border: 2px solid var(--hblue); border-radius: 14px;
+  padding: 0.35rem 0.7rem; min-width: 0; }
+button { font: inherit; min-height: max(48px, 2.5rem); padding: 0.3rem 0.8rem; border-radius: 10px;
+  border: 1.5px solid var(--hblue); background: white; color: var(--hblue);
+  cursor: pointer; touch-action: manipulation; }
+button:active { background: var(--hbg); }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.seg { display: inline-flex; border: 1.5px solid var(--hblue); border-radius: 10px;
+  overflow: hidden; }
+.seg button { border: 0; border-radius: 0; border-left: 1.5px solid var(--hblue); }
+.seg button:first-child { border-left: 0; }
+.seg button.an, .momente button.an { background: var(--hblue); color: white; }
+
+/* Hauptbereich: links Wasserbild, rechts Kurven */
+#haupt { flex: 1; min-height: 0; display: grid; gap: 0.6rem;
+  grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); }
+.bildkarte { display: flex; flex-direction: column; min-height: 0; }
+.kopfzeile { display: flex; justify-content: space-between; align-items: baseline;
+  gap: 0.2rem 1rem; flex-wrap: wrap; flex: none; }
+.kopfzeile .titel { color: var(--hblue); font-weight: bold; }
+.kopfzeile .titel span { font-weight: normal; color: #445; }
+.flaeche { flex: 1; min-height: 0; position: relative; }
+.flaeche > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  font-family: inherit; }
+.fusszeile { flex: none; color: #445; font-size: 0.95rem; text-align: center; }
+.legende { display: flex; gap: 0.2rem 1.4rem; flex-wrap: wrap; }
+.legende i { font-style: italic; }
+.lu, .li { display: inline-block; width: 2rem; height: 0; vertical-align: middle;
+  margin-right: 0.35rem; }
+.lu { border-top: 5px solid var(--hblue); }
+.li { border-top: 5px dashed var(--igruen); }
+.lu + b, .li + b { font-weight: normal; }
+.legende .u { color: var(--hblue); }
+.legende .i { color: var(--hgruen); }
+
+/* SVG-Inhalte (Einheiten des viewBox, Massstab etwa 0,9 bei 1280 px Breite) */
+.wasserfl { fill: var(--wasser); }
+.wand { stroke: var(--wand); stroke-width: 6; fill: none; stroke-linecap: round; }
+.klemme { fill: var(--bauteil); }
+.membran { fill: none; stroke: var(--bauteil); stroke-linecap: round; }
+.tropfen { fill: #2c3e50; opacity: .85; }
+.felge { fill: none; stroke: var(--bauteil); }
+.speiche { stroke: var(--bauteil); stroke-width: 6; stroke-linecap: round; }
+.schaufel { fill: var(--bauteil); }
+.nabe { fill: var(--bauteil); }
+.merkpunkt { fill: var(--orange); stroke: white; stroke-width: 2; }
+.pfU { fill: var(--hblue); }
+.pfI { fill: var(--igruen); }
+.drehbogen { fill: none; stroke: var(--igruen); stroke-width: 10; }
+.drehhof { fill: none; stroke: white; stroke-width: 16; opacity: .9; }
+.drehkopf { fill: var(--igruen); stroke: white; stroke-width: 3; paint-order: stroke; stroke-linejoin: round; }
+.bruch { stroke: var(--warnrot); stroke-width: 4; fill: none; stroke-linecap: round; }
+.wl { font-size: 23px; paint-order: stroke; stroke: white; stroke-width: 5px; stroke-linejoin: round; }
+.blau { fill: var(--hblue); } .gruen { fill: var(--hgruen); }
+
+.schirm { fill: #fbfcfd; stroke: #9db4cc; stroke-width: 1.5; }
+.gitter { stroke: #a8bacb; stroke-width: 1.5; fill: none; }
+.mittel { stroke: #7f95ad; stroke-width: 2; fill: none; }
+.tick { font-size: 22px; fill: #334; }
+.kurveU { fill: none; stroke: var(--hblue); stroke-width: 4.6; stroke-linejoin: round; }
+.kurveI { fill: none; stroke: var(--igruen); stroke-width: 4.6; stroke-dasharray: 14 8;
+  stroke-linejoin: round; }
+.rand { stroke: var(--warnrot); stroke-width: 8; fill: none; }
+.marke { stroke: var(--orange); stroke-width: 3; }
+.punktU { fill: var(--hblue); stroke: white; stroke-width: 2.5; }
+.punktI { fill: var(--igruen); stroke: white; stroke-width: 2.5; }
+.punktI.ueber { stroke: var(--warnrot); stroke-width: 3.5; }
+.badge circle { fill: var(--orange); }
+.badge text { fill: white; font-size: 22px; font-weight: bold; }
+.warnung { fill: var(--warnrot); font-size: 22px; font-weight: bold; }
+
+/* Bedienung */
+.steuer { flex: none; display: flex; align-items: center; justify-content: space-between;
+  gap: 0.3rem 1.2rem; flex-wrap: wrap; padding: 0.25rem 0.8rem; }
+.regler { display: flex; align-items: center; gap: 0.5rem; }
+.regler label { color: var(--hblue); }
+.regler output { color: var(--hblue); font-weight: bold; min-width: 4.3rem; white-space: nowrap; }
+.regler .ende { color: #445; }
+#freq { width: 9rem; }
+#groesse { width: 6.5rem; }
+input[type=range] { -webkit-appearance: none; appearance: none;
+  height: max(48px, 2.5rem); background: transparent; margin: 0; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 0.42rem; border-radius: 4px;
+  background: #c9d6e3; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 1.55rem;
+  height: 1.55rem; border-radius: 50%; background: var(--hblue); border: 3px solid white;
+  box-shadow: 0 0 0 1.5px var(--hblue); margin-top: -0.565rem; }
+input[type=range]::-moz-range-track { height: 0.42rem; border-radius: 4px; background: #c9d6e3; }
+input[type=range]::-moz-range-thumb { width: 1.3rem; height: 1.3rem; border-radius: 50%;
+  background: var(--hblue); border: 3px solid white; box-shadow: 0 0 0 1.5px var(--hblue); }
+#pause { background: var(--hblue); color: white; font-weight: bold; min-width: 7.2rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; }
+#pause:active { background: #003064; }
+#pause svg { width: 0.85em; height: 0.85em; fill: currentColor; }
+.momente { display: flex; align-items: center; gap: 0.35rem; }
+.momente > span { color: var(--hblue); margin-right: 0.2rem; }
+.momente button { min-width: max(48px, 2.6rem); padding: 0.3rem 0.5rem; font-weight: bold; }
+
+/* Texte unter dem Bild */
+.texte { flex: none; padding: 0.3rem 0.8rem; }
+.texte p { margin: 0.08rem 0; line-height: 1.3; }
+#momentZeile { min-height: 1.3em; }
+#momentZeile.leer { color: #556; font-style: italic; }
+#momentZeile b { color: var(--orange); }
+#kernsatz b { color: var(--hblue); }
+
+/* Schmale oder sehr flache Bildschirme: untereinander, Seite darf rollen */
+@media (max-width: 900px), (max-height: 420px) {
+  html { font-size: 16px; }
+  body { height: auto; }
+  #haupt { grid-template-columns: 1fr; }
+  .flaeche { flex: none; }
+  #wasserFl { aspect-ratio: 600 / 420; }
+  #osziFl { aspect-ratio: 700 / 392; }
+  .sub { text-align: left; }
+  .steuer { justify-content: flex-start; }
+}
+</style>
+</head>
+<body>
+<a id="sitebar" href="../../" aria-label="Zur Startseite ohmstrom.de">
+  <span class="sblogo" aria-hidden="true">&Omega;</span>
+  ohmstrom.de <span class="sbdim">&middot; alle Anwendungen</span>
+</a>
+<div class="wrap">
+  <div class="titelzeile">
+    <h1>Phasenverschiebung im Wasserbild</h1>
+    <div class="seg" id="bildWahl" role="group" aria-label="Bild wählen">
+      <button data-b="membran" class="an">Membran = Kondensator</button>
+      <button data-b="rad">Rad = Spule</button>
+    </div>
+    <p class="sub">Bauteil ideal, direkt an der Quelle &middot; Druckscheitel bleibt fest</p>
+  </div>
+
+  <div id="haupt">
+    <div class="karte bildkarte">
+      <div class="kopfzeile"><span class="titel" id="bildTitel"></span></div>
+      <div class="flaeche" id="wasserFl">
+        <svg id="wasser" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid meet" role="img"
+          aria-label="Wasserbild: Rohrstück mit Bauteil in der Mitte. Blauer Pfeil: Druck, grüner Pfeil und wandernde Punkte: Strömung.">
+          <defs>
+            <clipPath id="clipRohrM"><rect x="0" y="120" width="600" height="200"/></clipPath>
+            <clipPath id="clipRohrR"><rect x="0" y="250" width="600" height="70"/></clipPath>
+          </defs>
+          <text class="wl blau" x="300" y="34" text-anchor="middle">Druck (Spannung <tspan font-style="italic">u</tspan>)</text>
+
+          <g id="bildMembran">
+            <rect class="wasserfl" x="0" y="120" width="600" height="200"/>
+            <g id="punkteM" clip-path="url(#clipRohrM)"></g>
+            <line class="wand" x1="0" y1="120" x2="600" y2="120"/>
+            <line class="wand" x1="0" y1="320" x2="600" y2="320"/>
+            <path id="membran" class="membran" d="M300 120 L300 320"/>
+            <rect class="klemme" x="292" y="108" width="16" height="16" rx="3"/>
+            <rect class="klemme" x="292" y="316" width="16" height="16" rx="3"/>
+          </g>
+
+          <g id="bildRad" style="display:none">
+            <rect class="wasserfl" x="0" y="250" width="600" height="70"/>
+            <circle class="wasserfl" cx="300" cy="205" r="115"/>
+            <g id="punkteR" clip-path="url(#clipRohrR)"></g>
+            <g id="rad" transform="translate(300 205)"></g>
+            <path class="wand" d="M0 250 H194.2 A115 115 0 1 1 405.8 250 H600"/>
+            <line class="wand" x1="0" y1="320" x2="600" y2="320"/>
+            <!-- Drehpfeil: Drehrichtung und Drehzahl (= Strom), dreht nicht mit -->
+            <g id="drehpfeil">
+              <path id="drehHof" class="drehhof"/>
+              <path id="drehBogen" class="drehbogen"/>
+              <path id="drehKopf" class="drehkopf"/>
+            </g>
+          </g>
+
+          <path id="pfeilU" class="pfU"/>
+          <path id="pfeilI" class="pfI"/>
+          <path id="bruchI" class="bruch"/>
+          <text class="wl gruen" x="300" y="410" text-anchor="middle">Strömung (Strom <tspan font-style="italic">i</tspan>)</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="karte bildkarte">
+      <div class="kopfzeile">
+        <span class="legende">
+          <span class="u"><span class="lu"></span>Druck (Spannung <i>u</i>)</span>
+          <span class="i"><span class="li"></span>Strömung (Strom <i>i</i>)</span>
+        </span>
+      </div>
+      <div class="flaeche" id="osziFl">
+        <svg id="oszi" viewBox="0 0 700 392" preserveAspectRatio="xMidYMid meet" role="img"
+          aria-label="Druck und Strömung über der Zeit, fest skaliert wie am Oszilloskop. Die orange Marke zeigt den Zeitpunkt des Wasserbilds.">
+          <defs><clipPath id="clipGitter"><rect x="30" y="34" width="650" height="320"/></clipPath></defs>
+          <rect class="schirm" x="30" y="34" width="650" height="320"/>
+          <path id="gitter" class="gitter"/>
+          <path id="mittel" class="mittel"/>
+          <g id="zeitTicks" class="tick"></g>
+          <g clip-path="url(#clipGitter)">
+            <path id="kurveI" class="kurveI"/>
+            <path id="kurveU" class="kurveU"/>
+          </g>
+          <path id="randI" class="rand"/>
+          <text id="warnung" class="warnung" x="678" y="25" text-anchor="end" style="display:none">Strom größer als das Bild</text>
+          <g id="badge" class="badge" style="display:none">
+            <circle cx="0" cy="15" r="15"/><text x="0" y="22.5" text-anchor="middle"></text>
+          </g>
+          <line id="marke" class="marke"/>
+          <circle id="punktI" class="punktI" r="8"/>
+          <circle id="punktU" class="punktU" r="9"/>
+        </svg>
+      </div>
+      <div class="fusszeile" id="zeitInfo"></div>
+    </div>
+  </div>
+
+  <div class="karte steuer" id="steuer">
+    <div class="regler">
+      <label for="freq">Frequenz</label>
+      <input type="range" id="freq" min="0" max="3" step="1" value="1">
+      <output id="fOut" for="freq"></output>
+    </div>
+    <div class="regler">
+      <label for="groesse" id="gName"></label>
+      <span class="ende" id="gLinks"></span>
+      <input type="range" id="groesse" min="0" max="2" step="1" value="1">
+      <span class="ende" id="gRechts"></span>
+    </div>
+    <button id="pause" aria-pressed="false"></button>
+    <div class="momente" role="group" aria-label="Sprung zu einem der vier Momente">
+      <span>Moment</span>
+      <button data-m="1">1</button><button data-m="2">2</button><button data-m="3">3</button><button data-m="4">4</button>
+    </div>
+  </div>
+
+  <div class="karte texte" aria-live="polite">
+    <p id="momentZeile"></p>
+    <p id="kernsatz"></p>
+    <p id="hinkt"></p>
+  </div>
+</div>
+
+<script id="modell">
+// ============ Modell: reine Funktionen ohne DOM (ein Node-Test liest diesen Block) ============
+// Ideales Bauteil direkt an der Quelle: keine Lampe, keine Verluste, eingeschwungener Sinus,
+// Druckscheitel fest. Geschlossene Formeln, keine Zeitschritte. Positiv heisst "nach rechts".
+// Zahlenwerte aus dem Versuchsaufbau; sie werden nirgends angezeigt, nur die Verhaeltnisse zaehlen.
+var MODELL = (function () {
+  'use strict';
+  const U_DACH = 10;       // V, Funktionsgenerator 10 V Scheitel
+  const C0 = 1e-6;         // F, Kondensator 1 µF (Membran "mittel")
+  const L0 = 25e-3;        // H, Spule ohne Kern, etwa 25 mH (Rad "mittel")
+
+  const STUFEN = { membran: [50, 100, 200, 400], rad: [1000, 2000, 4000, 8000] };   // Hz
+  const START_STUFE = { membran: 1, rad: 1 };                                        // 100 Hz, 2 kHz
+  const GROESSEN = {
+    membran: [{ name: 'weich', faktor: 2 }, { name: 'mittel', faktor: 1 }, { name: 'steif', faktor: 0.5 }],
+    rad: [{ name: 'leicht', faktor: 0.5 }, { name: 'mittel', faktor: 1 }, { name: 'schwer', faktor: 2 }]
+  };
+  const START_GROESSE = 1;                                  // mittel
+  const KAESTCHEN = 10;                                     // Kaestchen auf der Zeitachse
+  const KAESTCHEN_ZEIT = { membran: 2e-3, rad: 1e-4 };      // s je Kaestchen
+  const DURCHLAUF_S = 8;                                    // Zeitlupe: ein Durchlauf dauert etwa 8 s
+  const U_KAESTCHEN = 3;                                    // Druckscheitel in Kaestchen
+  const I_START_KAESTCHEN = 1.5;                            // Stromscheitel in der Startstellung
+  const RAND_KAESTCHEN = 4;                                 // Bildrand (8 Kaestchen hoch)
+  const WINKEL_START = 60;                                  // Grad: Ausschlag des Rades in der Startstellung
+  const MOMENT_WINKEL = { membran: [0, 90, 180, 270], rad: [90, 180, 270, 0] };   // omega*t in Grad
+
+  // Tabellenzeilen aus der Notiz, Abschnitt 3, im Wortlaut
+  const MOMENT_TEXT = {
+    membran: [
+      'Strömung maximal nach rechts – Membran in der Mitte, schlaff, kein Gegendruck',
+      'Strömung null, kehrt um – Membran ganz rechts, maximal gespannt',
+      'Strömung maximal nach links – Membran in der Mitte, schlaff',
+      'Strömung null, kehrt um – Membran ganz links, maximal gespannt'
+    ],
+    rad: [
+      'Druck am Rad maximal nach rechts – Rad steht gerade, kehrt um',
+      'Druck am Rad null – Rad läuft am schnellsten nach rechts',
+      'Druck am Rad maximal nach links – Rad steht gerade, kehrt um',
+      'Druck am Rad null – Rad läuft am schnellsten nach links'
+    ]
+  };
+  // Kernsaetze aus der Notiz, Abschnitt 2, im Wortlaut
+  const KERNSATZ = {
+    membran: ['Kondensator:', 'Erst muss Strom fließen, dann ist Spannung da. Der Strom füllt, die Spannung ist der Füllstand.'],
+    rad: ['Spule:', 'Erst muss Spannung anliegen, dann kommt der Strom in Gang. Die Spannung schiebt an, der Strom ist das Tempo.']
+  };
+  const HINKT = {
+    membran: 'Die Spannung hinkt dem Strom eine Viertelperiode hinterher.',
+    rad: 'Der Strom hinkt der Spannung eine Viertelperiode hinterher.'
+  };
+
+  function omega(f) { return 2 * Math.PI * f; }
+  function pruefeBild(bild) {
+    if (bild !== 'membran' && bild !== 'rad') throw new Error('unbekanntes Bild: ' + bild);
+  }
+  // groesse: Index 0..2 (von links) oder Name ("weich", "mittel", ...); fehlt sie, gilt "mittel"
+  function faktor(bild, groesse) {
+    pruefeBild(bild);
+    const liste = GROESSEN[bild];
+    if (groesse === undefined || groesse === null) return 1;
+    const e = typeof groesse === 'number' ? liste[groesse] : liste.find(x => x.name === groesse);
+    if (!e) throw new Error('unbekannte Größe: ' + groesse);
+    return e.faktor;
+  }
+  function kapazitaet(groesse) { return C0 * faktor('membran', groesse); }
+  function induktivitaet(groesse) { return L0 * faktor('rad', groesse); }
+
+  // Druck am Bauteil (Spannung u)
+  function druck(t, f) { return U_DACH * Math.sin(omega(f) * t); }
+
+  // Stroemung (Strom i). Membran: i = omega*C*u_dach*cos(omega*t); Rad: i = -u_dach/(omega*L)*cos(omega*t)
+  function strom(t, f, bild, groesse) {
+    pruefeBild(bild);
+    const w = omega(f);
+    if (bild === 'membran') return w * kapazitaet(groesse) * U_DACH * Math.cos(w * t);
+    return -U_DACH / (w * induktivitaet(groesse)) * Math.cos(w * t);
+  }
+  function stromScheitel(f, bild, groesse) {
+    pruefeBild(bild);
+    const w = omega(f);
+    return bild === 'membran' ? w * kapazitaet(groesse) * U_DACH : U_DACH / (w * induktivitaet(groesse));
+  }
+
+  // Verschobene Wassermenge = Integral der Stroemung (ohne Gleichanteil)
+  function verschiebung(t, f, bild, groesse) {
+    pruefeBild(bild);
+    const w = omega(f);
+    if (bild === 'membran') return kapazitaet(groesse) * druck(t, f);          // Q = C * u
+    return -U_DACH / (w * w * induktivitaet(groesse)) * Math.sin(w * t);      // Integral von i
+  }
+  // Auslenkung der Membran: Q = C * u (gleichphasig mit u, weichere Membran beult weiter aus)
+  function auslenkung(t, f, groesse) { return verschiebung(t, f, 'membran', groesse); }
+  // Drehzahl des Rades ist der Strom
+  function drehzahl(t, f, groesse) { return strom(t, f, 'rad', groesse); }
+  // Speichenwinkel in Grad, proportional zum Integral von i, Amplitude ~ 1/(omega^2 * L).
+  // Positiv: das Rad dreht so, wie es Wasser nach rechts mitnimmt.
+  const MENGE_START_RAD = U_DACH / (Math.pow(omega(STUFEN.rad[START_STUFE.rad]), 2) * L0);
+  const GRAD_JE_MENGE = WINKEL_START / MENGE_START_RAD;
+  function drehwinkel(t, f, groesse) { return GRAD_JE_MENGE * verschiebung(t, f, 'rad', groesse); }
+
+  // Zeitachse und Zeitlupe
+  function zeitfenster(bild) { pruefeBild(bild); return KAESTCHEN * KAESTCHEN_ZEIT[bild]; }
+  function zeitlupe(bild) { return DURCHLAUF_S / zeitfenster(bild); }   // je Bild fest
+  function phaseGrad(t, f) { return (((360 * f * t) % 360) + 360) % 360; }
+
+  // Feste Anzeige in Kaestchen: Stromscheitel der Startstellung = halber Druckscheitel
+  const I_REF = {
+    membran: stromScheitel(STUFEN.membran[START_STUFE.membran], 'membran', START_GROESSE),
+    rad: stromScheitel(STUFEN.rad[START_STUFE.rad], 'rad', START_GROESSE)
+  };
+  function uKaestchen(u) { return U_KAESTCHEN * u / U_DACH; }
+  function iKaestchen(i, bild) { pruefeBild(bild); return I_START_KAESTCHEN * i / I_REF[bild]; }
+  function abgeschnitten(f, bild, groesse) {
+    return iKaestchen(stromScheitel(f, bild, groesse), bild) > RAND_KAESTCHEN + 1e-9;
+  }
+
+  // Sprungtasten 1..4: naechstes Vorkommen des Moments im Bild ab tVon (sonst wieder von vorn)
+  function momentWinkel(bild, n) { pruefeBild(bild); return MOMENT_WINKEL[bild][n - 1]; }
+  function momentZeit(bild, n, f, tVon) {
+    const T = 1 / f, W = zeitfenster(bild), eps = T * 1e-9;
+    const t0 = momentWinkel(bild, n) / 360 * T;
+    const von = (tVon === undefined || tVon === null) ? 0 : tVon;
+    const anzahl = Math.round(W / T);
+    for (let k = 0; k < anzahl; k++) {
+      const t = t0 + k * T;
+      if (t >= von - eps) return t;
+    }
+    return t0;
+  }
+
+  // Bild auf: voriges Vorkommen bis tBis (sonst das letzte im Bild)
+  function momentZeitZurueck(bild, n, f, tBis) {
+    const T = 1 / f, W = zeitfenster(bild), eps = T * 1e-9;
+    const t0 = momentWinkel(bild, n) / 360 * T;
+    const bis = (tBis === undefined || tBis === null) ? W : tBis;
+    const anzahl = Math.round(W / T);
+    for (let k = anzahl - 1; k >= 0; k--) {
+      const t = t0 + k * T;
+      if (t <= bis + eps) return t;
+    }
+    return t0 + (anzahl - 1) * T;
+  }
+
+  return { U_DACH, C0, L0, STUFEN, START_STUFE, GROESSEN, START_GROESSE, KAESTCHEN, KAESTCHEN_ZEIT,
+    DURCHLAUF_S, U_KAESTCHEN, I_START_KAESTCHEN, RAND_KAESTCHEN, WINKEL_START, MOMENT_WINKEL,
+    MOMENT_TEXT, KERNSATZ, HINKT,
+    omega, faktor, kapazitaet, induktivitaet, druck, strom, stromScheitel, verschiebung,
+    auslenkung, drehzahl, drehwinkel, zeitfenster, zeitlupe, phaseGrad,
+    uKaestchen, iKaestchen, abgeschnitten, momentWinkel, momentZeit, momentZeitZurueck };
+})();
+if (typeof module !== 'undefined') module.exports = MODELL;
+</script>
+<script>
+(function () {
+  'use strict';
+  const M = MODELL;
+  const $ = id => document.getElementById(id);
+  const NS = 'http://www.w3.org/2000/svg';
+
+  // Kurvenbild: 10 x 8 Kaestchen wie am Oszi
+  const G = { x0: 30, x1: 680, y0: 34, y1: 354 };
+  const DX = (G.x1 - G.x0) / M.KAESTCHEN, DY = (G.y1 - G.y0) / 8, YC = (G.y0 + G.y1) / 2;
+  // Wasserbild
+  const PX_KAESTCHEN = 40;      // Pfeillaenge je Kaestchen (gleicher Massstab wie die Kurven)
+  const B_START = 45;           // Ausbeulung der Membran (Scheitel) in der Startstellung, px
+  const R_SCHAUFEL = 95;        // dort nehmen die Schaufeln das Wasser mit, px
+  const MEMBRAN_STRICH = [4, 7, 11];   // weich, mittel, steif
+  const FELGE_STRICH = [5, 9, 15];     // leicht, mittel, schwer
+  const TITEL = {
+    membran: 'Gummimembran = Kondensator <span>&middot; es geht nichts hindurch</span>',
+    rad: 'Schweres Wasserrad = Spule <span>&middot; Drehzahl ist Strom</span>'
+  };
+
+  const st = {
+    bild: 'membran',
+    stufe: { membran: M.START_STUFE.membran, rad: M.START_STUFE.rad },
+    groesse: { membran: M.START_GROESSE, rad: M.START_GROESSE },
+    t: 0, laeuft: true, moment: null
+  };
+  const el = {};
+  ['wasser', 'bildTitel', 'bildMembran', 'bildRad', 'punkteM', 'punkteR', 'rad', 'membran',
+   'pfeilU', 'pfeilI', 'bruchI', 'drehHof', 'drehBogen', 'drehKopf', 'gitter', 'mittel', 'zeitTicks', 'kurveI',
+   'kurveU', 'randI', 'marke', 'punktI', 'punktU', 'badge', 'warnung', 'zeitInfo', 'freq', 'fOut',
+   'groesse', 'gName', 'gLinks', 'gRechts', 'pause', 'momentZeile', 'kernsatz', 'hinkt', 'bildWahl'
+  ].forEach(id => { el[id] = $(id); });
+  const momentTasten = Array.from(document.querySelectorAll('.momente button'));
+
+  function neu(tag, attrs, eltern) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (eltern) eltern.appendChild(e);
+    return e;
+  }
+  function setAttr(e, o) { for (const k in o) e.setAttribute(k, o[k]); }
+  const freq = () => M.STUFEN[st.bild][st.stufe[st.bild]];
+  const fText = f => f < 1000 ? f + ' Hz' : String(f / 1000).replace('.', ',') + ' kHz';
+  const zahl = x => String(Math.round(x * 1000) / 1000).replace('.', ',');
+
+  // ---------- Feste Teile aufbauen ----------
+  function baueGitter() {
+    let d = '';
+    for (let k = 0; k <= M.KAESTCHEN; k++) d += 'M' + (G.x0 + k * DX) + ' ' + G.y0 + 'V' + G.y1;
+    for (let k = 0; k <= 8; k++) d += 'M' + G.x0 + ' ' + (G.y0 + k * DY) + 'H' + G.x1;
+    el.gitter.setAttribute('d', d);
+    // Mittellinie mit feinen Teilstrichen wie am Oszi
+    let m = 'M' + G.x0 + ' ' + YC + 'H' + G.x1;
+    for (let k = 0; k <= M.KAESTCHEN * 5; k++) {
+      const x = G.x0 + k * DX / 5;
+      m += 'M' + x.toFixed(1) + ' ' + (YC - 4) + 'V' + (YC + 4);
+    }
+    el.mittel.setAttribute('d', m);
+  }
+  const punkteM = [], punkteR = [];
+  function bauePunkte() {
+    // Membran: Punkte pendeln nur. Abstand des innersten Punktes zur Ruhelage der Membran je Reihe:
+    // Mitte 50 px, dazwischen 80 px, an der Wand 110 px (dort verlaeuft die gewoelbte Membran schraeg).
+    // So bleibt auch bei weicher Membran (Woelbung 90 px, Punkte ruecken 60 px nach) Luft und nichts scheint durchzugehen.
+    const START_ABSTAND = [110, 80, 50, 80, 110];
+    [140, 180, 220, 260, 300].forEach((y, r) => {
+      for (let d = START_ABSTAND[r]; d <= 440; d += 60) {
+        [300 - d, 300 + d].forEach(x0 => punkteM.push({ x0: x0, e: neu('circle', { cx: x0, cy: y, r: 6, class: 'tropfen' }, el.punkteM) }));
+      }
+    });
+    // Rad: das Wasser laeuft unter der Achse durch; Punkte laufen im Kreis (-50 .. 650)
+    [[270, 0], [302, 25]].forEach(([y, off]) => {
+      for (let k = 0; k < 14; k++) {
+        const x0 = -50 + off + 50 * k;
+        punkteR.push({ x0: x0, e: neu('circle', { cx: x0, cy: y, r: 6, class: 'tropfen' }, el.punkteR) });
+      }
+    });
+  }
+  let felge = null;
+  function baueRad() {
+    for (let k = 0; k < 12; k++) {
+      neu('rect', { x: -5, y: 76, width: 10, height: 30, rx: 2, class: 'schaufel', transform: 'rotate(' + (k * 30) + ')' }, el.rad);
+    }
+    felge = neu('circle', { cx: 0, cy: 0, r: 80, class: 'felge' }, el.rad);
+    for (let k = 0; k < 6; k++) {
+      const a = k * Math.PI / 3;
+      neu('line', { x1: 0, y1: 0, x2: (78 * Math.sin(a)).toFixed(1), y2: (-78 * Math.cos(a)).toFixed(1), class: 'speiche' }, el.rad);
+    }
+    neu('circle', { cx: 0, cy: 0, r: 15, class: 'nabe' }, el.rad);
+    neu('circle', { cx: 0, cy: -80, r: 9, class: 'merkpunkt' }, el.rad);
+  }
+
+  // ---------- Kurven und Beschriftung, wenn sich Bild, Frequenz oder Groesse aendern ----------
+  function zeichneKurven() {
+    const bild = st.bild, f = freq(), g = st.groesse[bild], W = M.zeitfenster(bild);
+    const N = 650;
+    let du = '', di = '', rand = '';
+    let laufOben = null, laufUnten = null;
+    for (let k = 0; k <= N; k++) {
+      const t = W * k / N, x = G.x0 + (G.x1 - G.x0) * k / N;
+      const uK = M.uKaestchen(M.druck(t, f)), iK = M.iKaestchen(M.strom(t, f, bild, g), bild);
+      du += (k ? 'L' : 'M') + x.toFixed(1) + ' ' + (YC - DY * uK).toFixed(1);
+      // ausserhalb des Bildes nur knapp ueber den Rand zeichnen (der Rest wird abgeschnitten)
+      const iKc = Math.max(-M.RAND_KAESTCHEN - 0.5, Math.min(M.RAND_KAESTCHEN + 0.5, iK));
+      di += (k ? 'L' : 'M') + x.toFixed(1) + ' ' + (YC - DY * iKc).toFixed(1);
+      // Rote Randmarke, wo der Strom ueber das Bild hinausgeht
+      const oben = iK > M.RAND_KAESTCHEN + 1e-9, unten = iK < -M.RAND_KAESTCHEN - 1e-9;
+      if (oben && laufOben === null) laufOben = x;
+      if (!oben && laufOben !== null) { rand += 'M' + laufOben.toFixed(1) + ' ' + G.y0 + 'H' + x.toFixed(1); laufOben = null; }
+      if (unten && laufUnten === null) laufUnten = x;
+      if (!unten && laufUnten !== null) { rand += 'M' + laufUnten.toFixed(1) + ' ' + G.y1 + 'H' + x.toFixed(1); laufUnten = null; }
+    }
+    if (laufOben !== null) rand += 'M' + laufOben.toFixed(1) + ' ' + G.y0 + 'H' + G.x1;
+    if (laufUnten !== null) rand += 'M' + laufUnten.toFixed(1) + ' ' + G.y1 + 'H' + G.x1;
+    el.kurveU.setAttribute('d', du);
+    el.kurveI.setAttribute('d', di);
+    el.randI.setAttribute('d', rand);
+    el.warnung.style.display = M.abgeschnitten(f, bild, g) ? '' : 'none';
+
+    // Zeitachse in ms
+    el.zeitTicks.innerHTML = '';
+    const kz = M.KAESTCHEN_ZEIT[bild] * 1000;
+    for (let k = 0; k <= M.KAESTCHEN; k++) {
+      const t = neu('text', { x: G.x0 + k * DX, y: G.y1 + 27, 'text-anchor': 'middle' }, el.zeitTicks);
+      t.textContent = zahl(k * kz);
+    }
+    const Wms = W * 1000;
+    el.zeitInfo.textContent = 'Zeit in ms · ' + zahl(kz) + ' ms je Kästchen · Zeitlupe: ' +
+      zahl(Wms) + ' ms ' + (Wms === 1 ? 'dauert' : 'dauern') + ' hier ' + M.DURCHLAUF_S + ' s';
+
+    // Bauteilgroesse sichtbar: weiche Membran duenn, schweres Rad dicke Felge
+    el.membran.style.strokeWidth = MEMBRAN_STRICH[st.groesse.membran];
+    felge.style.strokeWidth = FELGE_STRICH[st.groesse.rad];
+  }
+
+  // ---------- Pfeil im Wasserbild: von x0 aus, Laenge mit Vorzeichen ----------
+  function pfeil(e, x0, y, len) {
+    if (Math.abs(len) < 1) { e.setAttribute('d', ''); return; }
+    const s = Math.sign(len), L = Math.abs(len);
+    const hl = Math.min(22, L), hw = 13 * hl / 22, sw = 4.5;
+    const xe = x0 + len, xb = xe - s * hl;
+    e.setAttribute('d', 'M' + x0 + ' ' + (y - sw) + 'L' + xb.toFixed(1) + ' ' + (y - sw) + 'L' + xb.toFixed(1) + ' ' + (y - hw) +
+      'L' + xe.toFixed(1) + ' ' + y + 'L' + xb.toFixed(1) + ' ' + (y + hw) + 'L' + xb.toFixed(1) + ' ' + (y + sw) +
+      'L' + x0 + ' ' + (y + sw) + 'Z');
+  }
+
+  // ---------- Drehpfeil am Rad: Bogen um die Achse, Laenge ~ Drehzahl (= Strom) ----------
+  // Positiv: Wasser nach rechts, die Unterseite des Rades laeuft nach rechts (gegen den Uhrzeiger).
+  function zeichneDrehpfeil(iK) {
+    const span = 45 * Math.abs(iK);                 // Grad je Kaestchen Strom
+    if (span < 3) { [el.drehHof, el.drehBogen, el.drehKopf].forEach(e => e.setAttribute('d', '')); return; }
+    const s = Math.sign(iK), r = 60, cx = 300, cy = 205, DEG = Math.PI / 180;
+    const hl = Math.min(24, 0.6 * r * span * DEG), hw = 15 * hl / 24;
+    const phiS = 90 + s * span / 2, phiE = 90 - s * span / 2, phiB = phiE + s * hl / r / DEG;
+    const P = phi => [cx + r * Math.cos(phi * DEG), cy + r * Math.sin(phi * DEG)];
+    const [xs, ys] = P(phiS), [xb, yb] = P(phiB), [xe, ye] = P(phiE);
+    const bogen = 'M' + xs.toFixed(1) + ' ' + ys.toFixed(1) + 'A' + r + ' ' + r + ' 0 ' +
+      (Math.abs(phiB - phiS) > 180 ? 1 : 0) + ' ' + (s > 0 ? 0 : 1) + ' ' + xb.toFixed(1) + ' ' + yb.toFixed(1);
+    el.drehHof.setAttribute('d', bogen);
+    el.drehBogen.setAttribute('d', bogen);
+    const ux = Math.cos(phiB * DEG), uy = Math.sin(phiB * DEG);
+    el.drehKopf.setAttribute('d', 'M' + (xb + ux * hw).toFixed(1) + ' ' + (yb + uy * hw).toFixed(1) +
+      'L' + xe.toFixed(1) + ' ' + ye.toFixed(1) + 'L' + (xb - ux * hw).toFixed(1) + ' ' + (yb - uy * hw).toFixed(1) + 'Z');
+  }
+
+  // ---------- Zeichnen fuer den aktuellen Zeitpunkt ----------
+  function render() {
+    const bild = st.bild, f = freq(), g = st.groesse[bild], t = st.t;
+    const W = M.zeitfenster(bild);
+    const u = M.druck(t, f), i = M.strom(t, f, bild, g);
+    const uK = M.uKaestchen(u), iK = M.iKaestchen(i, bild);
+    const R = M.RAND_KAESTCHEN, ueber = Math.abs(iK) > R + 1e-9;
+    const iKc = Math.max(-R, Math.min(R, iK));
+
+    // Marke in den Kurven
+    const x = G.x0 + (G.x1 - G.x0) * t / W;
+    setAttr(el.marke, { x1: x.toFixed(1), y1: G.y0 - 4, x2: x.toFixed(1), y2: G.y1 + 4 });
+    setAttr(el.punktU, { cx: x.toFixed(1), cy: (YC - DY * uK).toFixed(1) });
+    setAttr(el.punktI, { cx: x.toFixed(1), cy: (YC - DY * iKc).toFixed(1) });
+    el.punktI.classList.toggle('ueber', ueber);
+    if (st.moment && !st.laeuft) {
+      el.badge.style.display = '';
+      el.badge.setAttribute('transform', 'translate(' + Math.max(G.x0, Math.min(G.x1, x)).toFixed(1) + ' 0)');
+      el.badge.querySelector('text').textContent = st.moment;
+    } else el.badge.style.display = 'none';
+    // Warnung auf die Seite legen, auf der die Momentnummer gerade nicht steht
+    const warnLinks = st.moment && !st.laeuft && x > (G.x0 + G.x1) / 2;
+    setAttr(el.warnung, warnLinks ? { x: G.x0 + 2, 'text-anchor': 'start' } : { x: G.x1 - 2, 'text-anchor': 'end' });
+
+    // Pfeile im Wasserbild (gleicher Massstab wie die Kurven)
+    const yU = bild === 'membran' ? 80 : 64, yI = 362;
+    pfeil(el.pfeilU, 300, yU, PX_KAESTCHEN * uK);
+    pfeil(el.pfeilI, 300, yI, PX_KAESTCHEN * iKc);
+    if (ueber) {
+      const xm = 300 + Math.sign(iK) * PX_KAESTCHEN * R * 0.55;
+      el.bruchI.setAttribute('d', 'M' + (xm - 9) + ' ' + (yI + 14) + 'L' + (xm - 1) + ' ' + (yI - 14) +
+        'M' + (xm + 1) + ' ' + (yI + 14) + 'L' + (xm + 9) + ' ' + (yI - 14));
+    } else el.bruchI.setAttribute('d', '');
+
+    if (bild === 'membran') {
+      // Auslenkung Q = C*u; Scheitel der Woelbung b, das Wasser rueckt um 2/3*b nach (gleiche Menge)
+      const b = B_START * M.auslenkung(t, f, g) / (M.C0 * M.U_DACH);
+      el.membran.setAttribute('d', 'M300 120 Q' + (300 + 2 * b).toFixed(1) + ' 220 300 320');
+      const s = 2 * b / 3;
+      punkteM.forEach(p => p.e.setAttribute('cx', (p.x0 + s).toFixed(1)));
+    } else {
+      // Speichenwinkel ~ Integral von i; Schaufeln unten laufen mit dem Wasser
+      const th = M.drehwinkel(t, f, g);
+      el.rad.setAttribute('transform', 'translate(300 205) rotate(' + (-th).toFixed(2) + ')');
+      zeichneDrehpfeil(iKc);
+      const s = R_SCHAUFEL * th * Math.PI / 180;
+      punkteR.forEach(p => {
+        const xx = -50 + ((((p.x0 + s + 50) % 700) + 700) % 700);
+        p.e.setAttribute('cx', xx.toFixed(1));
+      });
+    }
+  }
+
+  // ---------- Texte und Bedienelemente ----------
+  function zeigeTexte() {
+    const bild = st.bild;
+    if (st.moment && !st.laeuft) {
+      el.momentZeile.className = '';
+      el.momentZeile.innerHTML = '<b>Moment ' + st.moment + ':</b> ' + M.MOMENT_TEXT[bild][st.moment - 1];
+    } else {
+      el.momentZeile.className = 'leer';
+      el.momentZeile.textContent = 'Tasten 1 bis 4 oder Bild ab/auf: an einem der vier Momente anhalten \u00b7 Leertaste: ' +
+        (st.laeuft ? 'Pause' : 'weiter');
+    }
+    el.kernsatz.innerHTML = '<b>' + M.KERNSATZ[bild][0] + '</b> ' + M.KERNSATZ[bild][1];
+    el.hinkt.textContent = M.HINKT[bild];
+    momentTasten.forEach(b => b.classList.toggle('an', !st.laeuft && st.moment === +b.dataset.m));
+  }
+  function zeigeBedienung() {
+    const bild = st.bild, f = freq();
+    el.bildTitel.innerHTML = TITEL[bild];
+    el.bildMembran.style.display = bild === 'membran' ? '' : 'none';
+    el.bildRad.style.display = bild === 'rad' ? '' : 'none';
+    el.bildWahl.querySelectorAll('button').forEach(b => {
+      b.classList.toggle('an', b.dataset.b === bild);
+      b.setAttribute('aria-pressed', b.dataset.b === bild ? 'true' : 'false');
+    });
+    el.freq.value = st.stufe[bild];
+    el.fOut.textContent = fText(f);
+    el.freq.setAttribute('aria-valuetext', fText(f));
+    const gl = M.GROESSEN[bild];
+    el.gName.textContent = bild === 'membran' ? 'Membran' : 'Rad';
+    el.gLinks.textContent = gl[0].name;
+    el.gRechts.textContent = gl[2].name;
+    el.groesse.value = st.groesse[bild];
+    el.groesse.setAttribute('aria-valuetext', gl[st.groesse[bild]].name);
+    el.pause.innerHTML = st.laeuft
+      ? '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="1" width="4.5" height="14"/><rect x="9.5" y="1" width="4.5" height="14"/></svg>Pause'
+      : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1 L15 8 L3 15 Z"/></svg>Weiter';
+    el.pause.setAttribute('aria-pressed', st.laeuft ? 'false' : 'true');
+  }
+  function allesNeu() { zeigeBedienung(); zeichneKurven(); zeigeTexte(); render(); }
+
+  // Gehaltener Moment bleibt beim Umstellen erhalten: naechstgelegenes Vorkommen
+  function momentNachfuehren() {
+    if (!st.moment || st.laeuft) return;
+    const T = 1 / freq();
+    st.t = M.momentZeit(st.bild, st.moment, freq(), Math.max(0, st.t - T / 2));
+  }
+
+  // ---------- Bedienung ----------
+  function setzeBild(b) {
+    if (b === st.bild) return;
+    const rel = st.t / M.zeitfenster(st.bild);
+    st.bild = b;
+    st.t = rel * M.zeitfenster(b);
+    momentNachfuehren();
+    allesNeu();
+  }
+  function pauseUmschalten() {
+    if (st.laeuft) { st.laeuft = false; }
+    else { st.laeuft = true; st.moment = null; }
+    zeigeBedienung(); zeigeTexte(); render();
+  }
+  function springe(n, zurueck) {
+    st.laeuft = false; st.moment = n;
+    st.t = zurueck ? M.momentZeitZurueck(st.bild, n, freq(), st.t) : M.momentZeit(st.bild, n, freq(), st.t);
+    zeigeBedienung(); zeigeTexte(); render();
+  }
+  // Praesentations-Fernbedienung: Bild ab = naechster Moment (1-2-3-4-1), Bild auf = voriger
+  function weiterMoment() { springe(st.moment && !st.laeuft ? st.moment % 4 + 1 : 1); }
+  function zurueckMoment() { springe(st.moment && !st.laeuft ? (st.moment + 2) % 4 + 1 : 4, true); }
+  el.bildWahl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => setzeBild(b.dataset.b)));
+  el.freq.addEventListener('input', () => {
+    st.stufe[st.bild] = parseInt(el.freq.value, 10);
+    momentNachfuehren(); allesNeu();
+  });
+  el.groesse.addEventListener('input', () => {
+    st.groesse[st.bild] = parseInt(el.groesse.value, 10);
+    allesNeu();
+  });
+  el.pause.addEventListener('click', pauseUmschalten);
+  momentTasten.forEach(b => b.addEventListener('click', () => springe(+b.dataset.m)));
+  document.addEventListener('keydown', ev => {
+    if (ev.ctrlKey || ev.altKey || ev.metaKey) return;
+    if (ev.key === ' ' || ev.code === 'Space') {
+      ev.preventDefault();
+      if (!ev.repeat) pauseUmschalten();
+    } else if (/^[1-4]$/.test(ev.key)) {
+      ev.preventDefault();
+      springe(+ev.key);
+    } else if (ev.key === 'PageDown') {
+      ev.preventDefault();
+      weiterMoment();
+    } else if (ev.key === 'PageUp') {
+      ev.preventDefault();
+      zurueckMoment();
+    }
+  });
+  // Leertaste soll eine fokussierte Taste nicht zusaetzlich ausloesen
+  document.addEventListener('keyup', ev => { if (ev.key === ' ' || ev.code === 'Space') ev.preventDefault(); });
+
+  // ---------- Startzustand aus der Adresse: ?bild=membran|rad&stufe=..&groesse=..&moment=1..4 ----------
+  // stufe: 1..4 (von links) oder die Frequenz in Hz; groesse: Name (weich, mittel, ...) oder 1..3
+  function ausAdresse() {
+    let q;
+    try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    const b = (q.get('bild') || '').toLowerCase();
+    if (b === 'membran' || b === 'rad') st.bild = b;
+    const s = q.get('stufe');
+    if (s !== null) {
+      const n = parseInt(s, 10), liste = M.STUFEN[st.bild];
+      if (n >= 1 && n <= liste.length) st.stufe[st.bild] = n - 1;
+      else if (liste.indexOf(n) >= 0) st.stufe[st.bild] = liste.indexOf(n);
+    }
+    const g = q.get('groesse');
+    if (g !== null) {
+      const namen = M.GROESSEN[st.bild].map(x => x.name), n = parseInt(g, 10);
+      if (namen.indexOf(g.toLowerCase()) >= 0) st.groesse[st.bild] = namen.indexOf(g.toLowerCase());
+      else if (n >= 1 && n <= 3) st.groesse[st.bild] = n - 1;
+    }
+    const m = parseInt(q.get('moment'), 10);
+    if (m >= 1 && m <= 4) {
+      st.laeuft = false; st.moment = m;
+      st.t = M.momentZeit(st.bild, m, freq(), 0);
+    }
+  }
+
+  // ---------- Zeitlupe ----------
+  let letzte = null;
+  function takt(ts) {
+    if (st.laeuft) {
+      if (letzte !== null) {
+        const dt = Math.min(0.1, (ts - letzte) / 1000);
+        st.t = (st.t + dt / M.zeitlupe(st.bild)) % M.zeitfenster(st.bild);
+      }
+      letzte = ts;
+      render();
+    } else letzte = null;
+    requestAnimationFrame(takt);
+  }
+
+  baueGitter();
+  bauePunkte();
+  baueRad();
+  ausAdresse();
+  allesNeu();
+  requestAnimationFrame(takt);
+})();
+</script>
+</body>
+</html>
