@@ -1598,6 +1598,8 @@ if (typeof module !== 'undefined') module.exports = MODELL;
     const LK = Math.max(0, Math.min(kLen + gi - 0.015 * R0, (F_LK[0] + F_LK[1] * am) * R0));
     const LB = Math.min((GEO.YE - GF.SE - 0.02) * R0, (F_LB[0] + F_LB[1] * am) * R0);
     const beid = z.fuellung === 'beidseitig', wK = Math.min(wD, (GF.ZW - GEO.GW / 2 - 0.015) * R0);   // im Zylinder hoechstens fast seine Weite
+    // feste Bezugslaenge der Winkel: die Keillaenge bei |i| = U/R (Kammer ohne Kappung an der Scheibe)
+    const LWK = (F_LK[0] + F_LK[1]) * R0, LWB = Math.min(GEO.YE - GF.SE - 0.02, F_LB[0] + F_LB[1]) * R0;
     [-1, 1].forEach(seite => {
       const inKammer = seite * d < 0, aus = seite * (inKammer ? ze : se), ein = aus - d * (se - ze + 0.02 * R0);
       const L = inKammer ? LK : LB, wE = inKammer ? wK : wD;
@@ -1605,18 +1607,20 @@ if (typeof module !== 'undefined') module.exports = MODELL;
       keilPfad(ein, aus, d, wN, wE, L);
       ctx.fillStyle = BAND; ctx.fill();
       ctx.lineJoin = 'round'; ctx.lineWidth = Math.min(0.01 * R0, 0.4 * wE); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.stroke();   // heller Rand, bei duennem Band schmaler
-      keilZeichen(ein, aus, d, wN, wE, L);
+      keilZeichen(ein, aus, d, wN, wE, L, inKammer ? LWK : LWB);
     });
-    federInfo.strahl = { richtung: d, staerke: a, breiteEng: 2 * wN / R0, breite: 2 * wD / R0, breiteKammer: 2 * wK / R0, laengeKammer: LK / R0, laengeBauch: LB / R0 };
+    federInfo.strahl = { richtung: d, staerke: a, breiteEng: 2 * wN / R0, breite: 2 * wD / R0, breiteKammer: 2 * wK / R0, laengeKammer: LK / R0, laengeBauch: LB / R0,
+      winkelBezugKammer: LWK / R0, winkelBezugBauch: LWB / R0 };
   }
   // Schraubenfeder von y0 (Zylinderende) bis y1 (Scheibe); k > 0 gedrueckt, k < 0 gedehnt (Kraft wie uC/U).
-  // Stauchung zeigen Farbe und Windungsabstand: gedrueckt dunkles Blaugrau (nie so schwarz wie die Scheibe) und eng,
-  // gedehnt hell mit dunkler Kontur (sichtbar auf Wasser wie auf Luft), etwas duenner und weit. Der Kontrast waechst
+  // Stauchung zeigen Farbe und Windungsabstand: gedrueckt dunkles Anthrazit (nie so schwarz wie die Scheibe) und eng,
+  // gedehnt hellgrau mit dunkler Kontur (sichtbar auf Wasser wie auf Luft), etwas duenner und weit. Die Graureihe ist
+  // neutral (metallisch), damit sich der kraeftig blaue Strahl auch ueber einer gedrueckten Feder abhebt. Der Kontrast waechst
   // mit der Wurzel von |k|, so ist schon ein halber Ausschlag deutlich. Die Drahtdicke zeigt sonst die Haerte: weich
   // duenner Draht und weite Wendel, hart dicker Draht und enge Wendel. Gedrueckt bleibt zwischen den Windungen immer
   // eine Luecke (Draht hoechstens 60 % des Windungsabstands), damit die Feder nie zum Block wird wie die Scheibe.
   const FEDER_DRAHT = [0.7, 1, 1.45], FEDER_WENDEL = [0.13, 0.118, 0.104], FEDER_N = 4, FEDER_BREIT = 0.034;
-  const FEDER_MITTE = [79, 99, 119], FEDER_DRUCK = [42, 62, 86], FEDER_ZUG = [236, 242, 248], FEDER_KONTUR = [40, 58, 80];
+  const FEDER_MITTE = [94, 97, 100], FEDER_DRUCK = [68, 71, 75], FEDER_ZUG = [238, 239, 240], FEDER_KONTUR = [56, 60, 64];   // Kontur nie dunkler als 60 (nur die Scheibe ist schwarz)
   const mischRGB = (a, b, u) => 'rgb(' + a.map((v, j) => Math.round(v + (b[j] - v) * u)).join(',') + ')';
   function federZeichnen(y0, y1, k, feder) {
     const R0 = LY.R0, n = FEDER_N, amp = FEDER_WENDEL[feder] * R0, L = y1 - y0, t = Math.min(1, Math.sqrt(Math.abs(k)));
@@ -1666,9 +1670,12 @@ if (typeof module !== 'undefined') module.exports = MODELL;
   }
   // Laufende Zeichen im Strahl (nur wo Wasser ist), immer stromab, Tempo wie der Strom (FS.lauf): in der Engstelle
   // zwei kleine Punkte, im Keil drei weisse Winkel (Chevrons), deren Spitze stromab zeigt wie die Spitze des Keils.
-  // Ein Winkel ist so breit wie 70 % des Keils an seiner Stelle; zu schmale (unter 0,013 R0 halbe Spannweite)
-  // entfallen, an den Enden blenden sie weich ein und aus. Die Linien sind duenn, damit die Keilform ganz bleibt.
-  function keilZeichen(ein, aus, dir, wN, wD, L) {
+  // Die Lage der Winkel haengt an einer festen Bezugslaenge LW (nicht an |i|): so ruecken sie nie stromauf, auch wenn
+  // der Keil bei fallendem Strom schneller kuerzer wird, als sie vorlaufen. Vor dem Ansatz der Spitze des aktuellen
+  // Keils blenden sie weich aus, ebenso am Anfang und Ende ihres Laufs und bei schmalem Keil (kleines |i|), so
+  // erscheint keiner schlagartig. Ein Winkel ist so breit wie 70 % des Keils an seiner Stelle und auf die Keilflaeche
+  // beschnitten. Die Linien sind duenn, damit die Keilform ganz bleibt.
+  function keilZeichen(ein, aus, dir, wN, wD, L, LW) {
     const R0 = LY.R0, lang = Math.abs(aus - ein), rp = Math.min(0.0065 * R0, 0.5 * wN);
     ctx.fillStyle = 'rgba(255,255,255,0.9)';
     if (rp >= 0.8) {
@@ -1676,16 +1683,21 @@ if (typeof module !== 'undefined') module.exports = MODELL;
       for (let k = 0; k < 2; k++) { const y = ein + dir * ((k / 2 + FS.lauf) % 1) * lang; ctx.moveTo(rp, y); ctx.arc(0, y, rp, 0, 2 * Math.PI); }
       ctx.fill();
     }
+    const lk = L - keilSpitze(wD, L), klemm = v => Math.max(0, Math.min(1, v));
+    ctx.save(); keilPfad(ein, aus, dir, wN, wD, L); ctx.clip();
     ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = 'white';
     for (let k = 0; k < 3; k++) {
-      const u = (k / 3 + FS.lauf) % 1, h = (0.12 + 0.7 * u) * L, hs = 0.7 * keilBreite(h, wN, wD, L);
-      if (hs < 0.013 * R0) continue;
+      const u = (k / 3 + FS.lauf) % 1, h = (0.12 + 0.7 * u) * LW;
+      if (h >= lk) continue;
+      const hs = 0.7 * keilBreite(h, wN, wD, L);
+      const al = 0.9 * Math.min(1, u / 0.15, (1 - u) / 0.15) * klemm((lk - h) / (0.04 * R0)) * klemm((hs - 0.011 * R0) / (0.006 * R0));
+      if (al < 0.02) continue;
       const y = aus + dir * h, t = 0.55 * hs;
-      ctx.globalAlpha = 0.9 * Math.min(1, u / 0.15, (1 - u) / 0.15);
+      ctx.globalAlpha = al;
       ctx.beginPath(); ctx.moveTo(-hs, y - dir * t); ctx.lineTo(0, y); ctx.lineTo(hs, y - dir * t);
       ctx.lineWidth = Math.max(1.2, Math.min(0.009 * R0, 0.2 * hs)); ctx.stroke();
     }
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = 1; ctx.restore();
   }
   // Hahn in der Engstelle A: Kugel mit Bohrung, Griff seitlich neben dem Hals (wie beim Kugelhahn). Offen: Bohrung
   // laengs, Griff parallel zum Hals; zu: Bohrung und Griff quer. Die Kugel liegt unter dem Strahl, der Griff daneben.
@@ -1809,7 +1821,8 @@ if (typeof module !== 'undefined') module.exports = MODELL;
     // Hahnstellung als Wort dicht am Griff. zu: gross und kraeftig hinter dem Ende des quer stehenden Griffs, der
     // Kasten endet quer (Glas-x) 0,015 R0 vor dem Griff samt Saum. offen: klein in der Farbe der Glaskontur aussen
     // neben dem Drehpunkt des laengs stehenden Griffs, der Kasten endet 0,02 R0 vor ihm; laengs (Glas-s) moeglichst
-    // auf Hoehe der Kugel, aber mindestens 0,04 R0 vor dem Pfeil (samt Saum) und 0,02 R0 vor der Schulter von Bauch A.
+    // auf Hoehe der Kugel, aber mindestens 0,04 R0 vor dem Pfeil (samt Saum) und mit der inneren Kastenkante 0,006 R0
+    // vor der Aussenkante von Bauch A (schulterA: wo die Aussenkante die Glas-x der Kastenkante erreicht).
     federInfo.zu = null; federInfo.offen = null;
     if (z.hahn === 'zu') {
       const m = wortMass('zu', 0.16 * R0, 'bold', 0.02 * R0);
@@ -1818,7 +1831,7 @@ if (typeof module !== 'undefined') module.exports = MODELL;
       federInfo.zu = P;
     } else {
       const m = wortMass('offen', 0.09 * R0, 'bold', 0.01 * R0), eS = extS(m) / R0, rechts = HEBEL_X + 0.0375 + 0.02;
-      const sOben = GF.PFEIL_S - 0.015 - 0.04 - eS, sUnten = -schulterA(rechts + 0.02) + eS;
+      const sOben = GF.PFEIL_S - 0.015 - 0.04 - eS, sUnten = -(schulterA(rechts) - 0.006) + eS;
       const P = bei(-rechts * R0 - extX(m), Math.min(sOben, Math.max(sUnten, GF.HAHN_S)) * R0);
       setze('offen', 'offen', m, P, '#5d6d7e');
       federInfo.offen = P;

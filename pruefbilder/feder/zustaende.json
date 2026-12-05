@@ -28,7 +28,7 @@
     "1920_02_senkrecht_0,3s.png": {
       "lage": "senkrecht, A oben",
       "scheibe": "Richtung B, 17 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt (dunkles Blaugrau, Windungen eng, Lücken bleiben), Feder A gedehnt (hell mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 35 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "federn": "Feder B zusammengedrückt (dunkles Anthrazit, neutral grau, Windungen eng, Lücken bleiben), Feder A gedehnt (hellgrau mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 35 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
       "stroemung": "es strömt von A nach B, Stärke 0.65 · U/R (Pfeil 0.16 R0 lang, dunkler Keil an beiden Engstellen: schmal aus der Engstelle, stromab breiter bis 0.11 R0 (im Zylinder höchstens 0.11 R0), vorn eine Spitze, darin weiße Winkel, die stromab zeigen) – mittel",
       "hoehenlineal": "grauer Balken nach oben, 100 % der Lineallänge",
       "hahn": "offen (Griff neben dem Hals, längs, klein „offen“ dicht daneben)",
@@ -52,7 +52,7 @@
     "1920_03_senkrecht_nach_tau.png": {
       "lage": "senkrecht, A oben",
       "scheibe": "Richtung B, 35 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt (dunkles Blaugrau, Windungen eng, Lücken bleiben), Feder A gedehnt (hell mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 71 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "federn": "Feder B zusammengedrückt (dunkles Anthrazit, neutral grau, Windungen eng, Lücken bleiben), Feder A gedehnt (hellgrau mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 71 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
       "stroemung": "es strömt von A nach B, Stärke 0.29 · U/R (Pfeil 0.07 R0 lang, dunkler Keil an beiden Engstellen: schmal aus der Engstelle, stromab breiter bis 0.05 R0 (im Zylinder höchstens 0.05 R0), vorn eine Spitze, darin weiße Winkel, die stromab zeigen) – schwach",
       "hoehenlineal": "grauer Balken nach oben, 100 % der Lineallänge",
       "hahn": "offen (Griff neben dem Hals, längs, klein „offen“ dicht daneben)",
@@ -76,7 +76,7 @@
     "1920_04_senkrecht_8s.png": {
       "lage": "senkrecht, A oben",
       "scheibe": "Richtung B, 50 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt (dunkles Blaugrau, Windungen eng, Lücken bleiben), Feder A gedehnt (hell mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 100 % der größten Quellenspannung (Zeiger und blauer Balken bis zur blauen Endmarke, Richtung B)",
+      "federn": "Feder B zusammengedrückt (dunkles Anthrazit, neutral grau, Windungen eng, Lücken bleiben), Feder A gedehnt (hellgrau mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 100 % der größten Quellenspannung (Zeiger und blauer Balken bis zur blauen Endmarke, Richtung B)",
       "stroemung": "es strömt nichts (kein Strahl, kein Pfeil)",
       "hoehenlineal": "grauer Balken nach oben, 100 % der Lineallänge",
       "hahn": "offen (Griff neben dem Hals, längs, klein „offen“ dicht daneben)",
@@ -100,7 +100,7 @@
     "1920_05_hahn_zu_gedreht.png": {
       "lage": "senkrecht, B oben",
       "scheibe": "Richtung B, 35 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt (dunkles Blaugrau, Windungen eng, Lücken bleiben), Feder A gedehnt (hell mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 71 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "federn": "Feder B zusammengedrückt (dunkles Anthrazit, neutral grau, Windungen eng, Lücken bleiben), Feder A gedehnt (hellgrau mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 71 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
       "stroemung": "es strömt nichts (kein Strahl, kein Pfeil)",
       "hoehenlineal": "grauer Balken nach unten, 100 % der Lineallänge",
       "hahn": "zu (Griff quer, groß „zu“ daneben)",
@@ -124,7 +124,7 @@
     "1920_06_einseitig_nach_dem_zurueckdrehen.png": {
       "lage": "senkrecht, B oben",
       "scheibe": "Richtung B, 26 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt (dunkles Blaugrau, Windungen eng, Lücken bleiben), Feder A gedehnt (hell mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 51 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "federn": "Feder B zusammengedrückt (dunkles Anthrazit, neutral grau, Windungen eng, Lücken bleiben), Feder A gedehnt (hellgrau mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 51 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
       "stroemung": "es strömt von B nach A, Stärke 0.51 · U/R (Pfeil 0.13 R0 lang, dunkler Keil an der Engstelle A (auf der Luftseite nur feine Striche): schmal aus der Engstelle, stromab breiter bis 0.09 R0 (im Zylinder höchstens 0.09 R0), vorn eine Spitze, darin weiße Winkel, die stromab zeigen) – mittel",
       "hoehenlineal": "kein grauer Balken (Quelle drückt nicht)",
       "hahn": "offen (Griff neben dem Hals, längs, klein „offen“ dicht daneben)",
@@ -148,7 +148,7 @@
     "1920_07_beidseitig_mitten_im_wenden.png": {
       "lage": "waagerecht, A links",
       "scheibe": "Richtung B, 47 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt (dunkles Blaugrau, Windungen eng, Lücken bleiben), Feder A gedehnt (hell mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 93 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "federn": "Feder B zusammengedrückt (dunkles Anthrazit, neutral grau, Windungen eng, Lücken bleiben), Feder A gedehnt (hellgrau mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 93 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
       "stroemung": "es strömt von B nach A, Stärke 0.93 · U/R (Pfeil 0.23 R0 lang, dunkler Keil an beiden Engstellen: schmal aus der Engstelle, stromab breiter bis 0.16 R0 (im Zylinder höchstens 0.16 R0), vorn eine Spitze, darin weiße Winkel, die stromab zeigen) – mittel",
       "hoehenlineal": "kein grauer Balken (Quelle drückt nicht)",
       "hahn": "offen (Griff neben dem Hals, längs, klein „offen“ dicht daneben)",
@@ -196,7 +196,7 @@
     "1920_09_auto_0,2Hz_moment2.png": {
       "lage": "gekippt um 152° (A höher als B, Höhenunterschied 47 % des größten)",
       "scheibe": "Richtung B, 23 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt (dunkles Blaugrau, Windungen eng, Lücken bleiben), Feder A gedehnt (hell mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 47 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "federn": "Feder B zusammengedrückt (dunkles Anthrazit, neutral grau, Windungen eng, Lücken bleiben), Feder A gedehnt (hellgrau mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 47 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
       "stroemung": "es strömt nichts (kein Strahl, kein Pfeil)",
       "hoehenlineal": "grauer Balken nach oben, 47 % der Lineallänge",
       "hahn": "offen (Griff neben dem Hals, längs, klein „offen“ dicht daneben)",
@@ -244,7 +244,7 @@
     "1920_11_auto_0,2Hz_moment4.png": {
       "lage": "gekippt um 332° (A tiefer als B, Höhenunterschied -47 % des größten)",
       "scheibe": "Richtung A, 23 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder A zusammengedrückt (dunkles Blaugrau, Windungen eng, Lücken bleiben), Feder B gedehnt (hell mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 47 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung A)",
+      "federn": "Feder A zusammengedrückt (dunkles Anthrazit, neutral grau, Windungen eng, Lücken bleiben), Feder B gedehnt (hellgrau mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 47 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung A)",
       "stroemung": "es strömt nichts (kein Strahl, kein Pfeil)",
       "hoehenlineal": "grauer Balken nach unten, 47 % der Lineallänge",
       "hahn": "offen (Griff neben dem Hals, längs, klein „offen“ dicht daneben)",
@@ -268,7 +268,7 @@
     "1920_12_auto_1,6Hz.png": {
       "lage": "gekippt um 120° (A höher als B, Höhenunterschied 87 % des größten)",
       "scheibe": "in der Mitte",
-      "federn": "Feder B zusammengedrückt (dunkles Blaugrau, Windungen eng, Lücken bleiben), Feder A gedehnt (hell mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 4 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "federn": "Feder B zusammengedrückt (dunkles Anthrazit, neutral grau, Windungen eng, Lücken bleiben), Feder A gedehnt (hellgrau mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 4 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
       "stroemung": "es strömt von A nach B, Stärke 0.83 · U/R (Pfeil 0.21 R0 lang, dunkler Keil an beiden Engstellen: schmal aus der Engstelle, stromab breiter bis 0.14 R0 (im Zylinder höchstens 0.14 R0), vorn eine Spitze, darin weiße Winkel, die stromab zeigen) – mittel",
       "hoehenlineal": "grauer Balken nach oben, 87 % der Lineallänge",
       "hahn": "offen (Griff neben dem Hals, längs, klein „offen“ dicht daneben)",
@@ -292,7 +292,7 @@
     "1920_13_feder_weich_senkrecht_8s.png": {
       "lage": "senkrecht, A oben",
       "scheibe": "Richtung B, 94 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt (dunkles Blaugrau, Windungen eng, Lücken bleiben), Feder A gedehnt (hell mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 94 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "federn": "Feder B zusammengedrückt (dunkles Anthrazit, neutral grau, Windungen eng, Lücken bleiben), Feder A gedehnt (hellgrau mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 94 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
       "stroemung": "es strömt von A nach B, Stärke 0.06 · U/R (Pfeil 0.02 R0 lang, dunkler Keil an beiden Engstellen: schmal aus der Engstelle, stromab breiter bis 0.01 R0 (im Zylinder höchstens 0.01 R0), vorn eine Spitze, darin weiße Winkel, die stromab zeigen) – schwach",
       "hoehenlineal": "grauer Balken nach oben, 100 % der Lineallänge",
       "hahn": "offen (Griff neben dem Hals, längs, klein „offen“ dicht daneben)",
@@ -316,7 +316,7 @@
     "1920_14_feder_mittel_senkrecht_8s.png": {
       "lage": "senkrecht, A oben",
       "scheibe": "Richtung B, 50 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt (dunkles Blaugrau, Windungen eng, Lücken bleiben), Feder A gedehnt (hell mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 100 % der größten Quellenspannung (Zeiger und blauer Balken bis zur blauen Endmarke, Richtung B)",
+      "federn": "Feder B zusammengedrückt (dunkles Anthrazit, neutral grau, Windungen eng, Lücken bleiben), Feder A gedehnt (hellgrau mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 100 % der größten Quellenspannung (Zeiger und blauer Balken bis zur blauen Endmarke, Richtung B)",
       "stroemung": "es strömt nichts (kein Strahl, kein Pfeil)",
       "hoehenlineal": "grauer Balken nach oben, 100 % der Lineallänge",
       "hahn": "offen (Griff neben dem Hals, längs, klein „offen“ dicht daneben)",
@@ -340,7 +340,7 @@
     "1920_15_feder_hart_senkrecht_8s.png": {
       "lage": "senkrecht, A oben",
       "scheibe": "Richtung B, 25 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt (dunkles Blaugrau, Windungen eng, Lücken bleiben), Feder A gedehnt (hell mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 100 % der größten Quellenspannung (Zeiger und blauer Balken bis zur blauen Endmarke, Richtung B)",
+      "federn": "Feder B zusammengedrückt (dunkles Anthrazit, neutral grau, Windungen eng, Lücken bleiben), Feder A gedehnt (hellgrau mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 100 % der größten Quellenspannung (Zeiger und blauer Balken bis zur blauen Endmarke, Richtung B)",
       "stroemung": "es strömt nichts (kein Strahl, kein Pfeil)",
       "hoehenlineal": "grauer Balken nach oben, 100 % der Lineallänge",
       "hahn": "offen (Griff neben dem Hals, längs, klein „offen“ dicht daneben)",
@@ -364,7 +364,7 @@
     "1920_16_hals_eng_senkrecht_0,3s.png": {
       "lage": "senkrecht, A oben",
       "scheibe": "Richtung B, 10 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt (dunkles Blaugrau, Windungen eng, Lücken bleiben), Feder A gedehnt (hell mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 19 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "federn": "Feder B zusammengedrückt (dunkles Anthrazit, neutral grau, Windungen eng, Lücken bleiben), Feder A gedehnt (hellgrau mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 19 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
       "stroemung": "es strömt von A nach B, Stärke 0.40 · U/R (Pfeil 0.10 R0 lang, dunkler Keil an beiden Engstellen: schmal aus der Engstelle, stromab breiter bis 0.07 R0 (im Zylinder höchstens 0.07 R0), vorn eine Spitze, darin weiße Winkel, die stromab zeigen) – mittel",
       "hoehenlineal": "grauer Balken nach oben, 100 % der Lineallänge",
       "hahn": "offen (Griff neben dem Hals, längs, klein „offen“ dicht daneben)",
@@ -388,7 +388,7 @@
     "1920_17_hals_mittel_senkrecht_0,3s.png": {
       "lage": "senkrecht, A oben",
       "scheibe": "Richtung B, 17 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt (dunkles Blaugrau, Windungen eng, Lücken bleiben), Feder A gedehnt (hell mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 35 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "federn": "Feder B zusammengedrückt (dunkles Anthrazit, neutral grau, Windungen eng, Lücken bleiben), Feder A gedehnt (hellgrau mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 35 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
       "stroemung": "es strömt von A nach B, Stärke 0.65 · U/R (Pfeil 0.16 R0 lang, dunkler Keil an beiden Engstellen: schmal aus der Engstelle, stromab breiter bis 0.11 R0 (im Zylinder höchstens 0.11 R0), vorn eine Spitze, darin weiße Winkel, die stromab zeigen) – mittel",
       "hoehenlineal": "grauer Balken nach oben, 100 % der Lineallänge",
       "hahn": "offen (Griff neben dem Hals, längs, klein „offen“ dicht daneben)",
@@ -412,7 +412,7 @@
     "1920_18_hals_weit_senkrecht_0,3s.png": {
       "lage": "senkrecht, A oben",
       "scheibe": "Richtung B, 29 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt (dunkles Blaugrau, Windungen eng, Lücken bleiben), Feder A gedehnt (hell mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 57 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "federn": "Feder B zusammengedrückt (dunkles Anthrazit, neutral grau, Windungen eng, Lücken bleiben), Feder A gedehnt (hellgrau mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 57 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
       "stroemung": "es strömt von A nach B, Stärke 0.86 · U/R (Pfeil 0.21 R0 lang, dunkler Keil an beiden Engstellen: schmal aus der Engstelle, stromab breiter bis 0.15 R0 (im Zylinder höchstens 0.15 R0), vorn eine Spitze, darin weiße Winkel, die stromab zeigen) – mittel",
       "hoehenlineal": "grauer Balken nach oben, 100 % der Lineallänge",
       "hahn": "offen (Griff neben dem Hals, längs, klein „offen“ dicht daneben)",
@@ -457,7 +457,7 @@
     "1920_19_hals_weit_gewendet_uebersteuert.png": {
       "lage": "gekippt um 214° (A tiefer als B, Höhenunterschied -57 % des größten)",
       "scheibe": "Richtung B, 37 % des vollen Federwegs (voller Weg = weiche Feder voll geladen)",
-      "federn": "Feder B zusammengedrückt (dunkles Blaugrau, Windungen eng, Lücken bleiben), Feder A gedehnt (hell mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 73 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
+      "federn": "Feder B zusammengedrückt (dunkles Anthrazit, neutral grau, Windungen eng, Lücken bleiben), Feder A gedehnt (hellgrau mit dunkler Kontur, etwas dünner, Windungen weit); Federspannung 73 % der größten Quellenspannung (Zeiger und blauer Balken vor der blauen Endmarke, Richtung B)",
       "stroemung": "es strömt von B nach A, Stärke 2.59 · U/R (Pfeil 0.50 R0 lang, dunkler Keil an beiden Engstellen: schmal aus der Engstelle, stromab breiter bis 0.34 R0 (im Zylinder höchstens 0.28 R0), vorn eine Spitze, darin weiße Winkel, die stromab zeigen) – stark",
       "hoehenlineal": "grauer Balken nach unten, 57 % der Lineallänge",
       "hahn": "offen (Griff neben dem Hals, längs, klein „offen“ dicht daneben)",
